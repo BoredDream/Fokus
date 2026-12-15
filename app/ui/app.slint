@@ -1,0 +1,425 @@
+// Fokus home screen — first Android implementation slice.
+// Visual reference: design/screens/home.png and docs/04-Design-System.md.
+// The data comes from Rust (`src/mock.rs`) for now; no Miniflux connection yet.
+
+import "./fonts/NotoSansSC-Regular.otf";
+import "./fonts/NotoSansSC-Medium.otf";
+import "./fonts/NotoSansSC-Bold.otf";
+import { ScrollView } from "std-widgets.slint";
+
+export struct Article {
+    id: int,
+    title: string,
+    meta: string,
+    read: bool,
+    icon-kind: int,
+    thumb-kind: int,
+    badge-text: string,
+    title-lines: int,
+}
+
+component SourceIcon inherits Image {
+    in property <int> kind: 0;
+    width: 16px;
+    height: 16px;
+
+    source: kind == 0 ? @image-url("assets/feed-sspai.png")
+          : kind == 1 ? @image-url("assets/feed-bilibili.png")
+          : kind == 2 ? @image-url("assets/feed-juejin.png")
+          : kind == 3 ? @image-url("assets/feed-tuchong.png")
+          : kind == 4 ? @image-url("assets/feed-guokr.png")
+          : kind == 5 ? @image-url("assets/feed-hellogithub.png")
+          : @image-url("assets/feed-ifanr.png");
+}
+
+component MenuIcon inherits Path {
+    width: 24px;
+    height: 24px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: "M 4 7 H 20 M 4 12 H 20 M 4 17 H 20";
+    stroke: #181B21;
+    stroke-width: 1.9px;
+    stroke-line-cap: round;
+    fill: #00000000;
+}
+
+component SearchIcon inherits Path {
+    width: 24px;
+    height: 24px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: "M 11 4 A 7 7 0 1 0 11 18 A 7 7 0 1 0 11 4 Z M 16.2 16.2 L 20.5 20.5";
+    stroke: #181B21;
+    stroke-width: 1.9px;
+    stroke-line-cap: round;
+    fill: #00000000;
+}
+
+component HomeIcon inherits Path {
+    width: 26px;
+    height: 26px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: "M 3 10.8 L 12 3.5 L 21 10.8 L 21 20 A 1 1 0 0 1 20 21 L 15 21 L 15 14.8 L 9 14.8 L 9 21 L 4 21 A 1 1 0 0 1 3 20 Z";
+    fill: #265CE8;
+}
+
+component BookmarkIcon inherits Path {
+    width: 26px;
+    height: 26px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: "M 7 3.8 L 17 3.8 A 1 1 0 0 1 18 4.8 L 18 20.5 L 12 16.5 L 6 20.5 L 6 4.8 A 1 1 0 0 1 7 3.8 Z";
+    fill: #00000000;
+    stroke: #646B77;
+    stroke-width: 1.7px;
+    stroke-line-join: round;
+}
+
+component SettingsIcon inherits Path {
+    width: 26px;
+    height: 26px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: "M 12.22 2 L 11.78 2 A 2 2 0 0 0 9.78 4 L 9.78 4.18 A 2 2 0 0 1 8.78 5.91 L 8.35 6.16 A 2 2 0 0 1 6.35 6.16 L 6.2 6.08 A 2 2 0 0 0 3.47 6.81 L 3.25 7.19 A 2 2 0 0 0 3.98 9.92 L 4.13 10.02 A 2 2 0 0 1 5.13 11.74 L 5.13 12.25 A 2 2 0 0 1 4.13 13.99 L 3.98 14.08 A 2 2 0 0 0 3.25 16.81 L 3.47 17.19 A 2 2 0 0 0 6.2 17.92 L 6.35 17.84 A 2 2 0 0 1 8.35 17.84 L 8.78 18.09 A 2 2 0 0 1 9.78 19.82 L 9.78 20 A 2 2 0 0 0 11.78 22 L 12.22 22 A 2 2 0 0 0 14.22 20 L 14.22 19.82 A 2 2 0 0 1 15.22 18.09 L 15.65 17.84 A 2 2 0 0 1 17.65 17.84 L 17.8 17.92 A 2 2 0 0 0 20.53 17.19 L 20.75 16.81 A 2 2 0 0 0 20.02 14.08 L 19.87 13.99 A 2 2 0 0 1 18.87 12.25 L 18.87 11.74 A 2 2 0 0 1 19.87 10.02 L 20.02 9.92 A 2 2 0 0 0 20.75 7.19 L 20.53 6.81 A 2 2 0 0 0 17.8 6.08 L 17.65 6.16 A 2 2 0 0 1 15.65 6.16 L 15.22 5.91 A 2 2 0 0 1 14.22 4.18 L 14.22 4 A 2 2 0 0 0 12.22 2 Z M 15 12 A 3 3 0 1 1 9 12 A 3 3 0 1 1 15 12 Z";
+    fill: #00000000;
+    stroke: #646B77;
+    stroke-width: 1.7px;
+    stroke-line-cap: round;
+    stroke-line-join: round;
+}
+
+component PlayGlyph inherits Path {
+    width: 10px;
+    height: 10px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: "M 8 5 L 8 19 L 19 12 Z";
+    fill: #FFFFFF;
+}
+
+component GalleryGlyph inherits Path {
+    width: 10px;
+    height: 10px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: "M 3 4 L 21 4 L 21 20 L 3 20 Z M 8.5 9.5 A 1.5 1.5 0 1 1 8.5 6.5 A 1.5 1.5 0 1 1 8.5 9.5 Z M 21 15 L 16 10 L 5 21";
+    fill: #00000000;
+    stroke: #FFFFFF;
+    stroke-width: 2.4px;
+    stroke-line-cap: round;
+    stroke-line-join: round;
+}
+
+component ThumbBadge inherits Rectangle {
+    in property <int> kind: 1;
+    in property <string> label: "";
+    width: kind == 1 ? 58px : 40px;
+    height: 20px;
+    border-radius: 6px;
+    background: #B8000000;
+
+    if kind == 1: PlayGlyph {
+        x: 8px;
+        y: 5px;
+    }
+    if kind == 2: GalleryGlyph {
+        x: 7px;
+        y: 5px;
+    }
+    Text {
+        x: 22px;
+        y: 0;
+        height: 20px;
+        text: root.label;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #FFFFFF;
+        vertical-alignment: center;
+    }
+}
+
+component ArticleRow inherits Rectangle {
+    in property <Article> article;
+    callback row-clicked();
+
+    height: 82px + (article.title-lines - 1) * 25px;
+    background: #FFFFFF;
+
+    Text {
+        x: 20px;
+        y: 15px;
+        width: article.thumb-kind > 0 ? parent.width - 164px : parent.width - 40px;
+        height: article.title-lines * 25px;
+        text: article.title;
+        font-size: 17px;
+        font-weight: article.read ? 400 : 600;
+        color: article.read ? #858B93 : #181B21;
+        wrap: word-wrap;
+        overflow: elide;
+        vertical-alignment: top;
+    }
+
+    HorizontalLayout {
+        x: 20px;
+        y: 15px + article.title-lines * 25px + 9px;
+        width: article.thumb-kind > 0 ? parent.width - 164px : parent.width - 40px;
+        height: 18px;
+        spacing: 6px;
+
+        SourceIcon {
+            kind: article.icon-kind;
+        }
+        Text {
+            height: 18px;
+            text: article.meta;
+            font-size: 12.5px;
+            color: #646B77;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    if article.thumb-kind > 0: Rectangle {
+        x: parent.width - 130px;
+        y: 15px;
+        width: 110px;
+        height: 74px;
+        border-radius: 10px;
+        clip: true;
+        background: #EEF1F5;
+
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: article.thumb-kind == 1 ? @image-url("assets/thumb-train.png")
+                                           : @image-url("assets/thumb-mountain.png");
+        }
+
+        ThumbBadge {
+            kind: article.thumb-kind;
+            label: article.badge-text;
+            x: parent.width - (article.thumb-kind == 1 ? 58px : 40px) - 7px;
+            y: parent.height - 20px - 7px;
+        }
+    }
+
+    Rectangle {
+        x: 20px;
+        y: parent.height - 1px;
+        width: parent.width - 40px;
+        height: 1px;
+        background: #EAECEF;
+    }
+
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        clicked => {
+            root.row-clicked();
+        }
+    }
+}
+
+component NavItem inherits Rectangle {
+    in property <string> label: "";
+    in property <int> kind: 0;
+    in property <bool> active: false;
+    callback nav-clicked();
+
+    height: 62px;
+    background: #FFFFFF;
+
+    if kind == 0: HomeIcon {
+        x: (parent.width - 26px) / 2;
+        y: 7px;
+    }
+    if kind == 1: BookmarkIcon {
+        x: (parent.width - 26px) / 2;
+        y: 7px;
+    }
+    if kind == 2: SettingsIcon {
+        x: (parent.width - 26px) / 2;
+        y: 7px;
+    }
+
+    Text {
+        x: 0;
+        y: 38px;
+        width: parent.width;
+        height: 17px;
+        text: root.label;
+        font-size: 11.5px;
+        font-weight: root.active ? 600 : 500;
+        color: root.active ? #265CE8 : #646B77;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        clicked => {
+            root.nav-clicked();
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "Fokus";
+    background: #FFFFFF;
+    default-font-family: "Noto Sans SC";
+
+    in property <[Article]> articles;
+
+    callback menu-clicked();
+    callback search-clicked();
+    callback article-clicked(int);
+    callback tab-clicked(int);
+
+    Rectangle {
+        x: root.safe-area-insets.left;
+        y: root.safe-area-insets.top;
+        width: root.width - root.safe-area-insets.left - root.safe-area-insets.right;
+        height: root.height - root.safe-area-insets.top - root.safe-area-insets.bottom;
+        background: #FFFFFF;
+
+        // Top bar.
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: 57px;
+            background: #FFFFFF;
+
+            MenuIcon {
+                x: 16px;
+                y: 16px;
+            }
+            TouchArea {
+                x: 9px;
+                y: 9px;
+                width: 38px;
+                height: 38px;
+                clicked => {
+                    root.menu-clicked();
+                }
+            }
+
+            HorizontalLayout {
+                x: 0;
+                y: 12px;
+                width: parent.width;
+                height: 32px;
+                alignment: center;
+                spacing: 0px;
+
+                Text {
+                    height: 32px;
+                    text: "Fokus";
+                    font-size: 24px;
+                    font-weight: 700;
+                    color: #181B21;
+                    vertical-alignment: center;
+                }
+                Text {
+                    height: 32px;
+                    text: ".";
+                    font-size: 24px;
+                    font-weight: 700;
+                    color: #265CE8;
+                    vertical-alignment: center;
+                }
+            }
+
+            SearchIcon {
+                x: parent.width - 42px;
+                y: 16px;
+            }
+            TouchArea {
+                x: parent.width - 47px;
+                y: 9px;
+                width: 38px;
+                height: 38px;
+                clicked => {
+                    root.search-clicked();
+                }
+            }
+
+            Rectangle {
+                x: 0;
+                y: parent.height - 1px;
+                width: parent.width;
+                height: 1px;
+                background: #EAECEF;
+            }
+        }
+
+        // Article list.
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px - 62px;
+
+            VerticalLayout {
+                width: parent.width;
+                for article in root.articles: ArticleRow {
+                    article: article;
+                    row-clicked => {
+                        root.article-clicked(article.id);
+                    }
+                }
+            }
+        }
+
+        // Bottom navigation.
+        Rectangle {
+            x: 0;
+            y: parent.height - 62px;
+            width: parent.width;
+            height: 62px;
+            background: #FFFFFF;
+
+            Rectangle {
+                x: 0;
+                y: 0;
+                width: parent.width;
+                height: 1px;
+                background: #EAECEF;
+            }
+
+            NavItem {
+                x: 0;
+                width: parent.width / 3;
+                label: "首页";
+                kind: 0;
+                active: true;
+                nav-clicked => {
+                    root.tab-clicked(0);
+                }
+            }
+            NavItem {
+                x: parent.width / 3;
+                width: parent.width / 3;
+                label: "收藏";
+                kind: 1;
+                active: false;
+                nav-clicked => {
+                    root.tab-clicked(1);
+                }
+            }
+            NavItem {
+                x: 2 * parent.width / 3;
+                width: parent.width / 3;
+                label: "设置";
+                kind: 2;
+                active: false;
+                nav-clicked => {
+                    root.tab-clicked(2);
+                }
+            }
+        }
+    }
+}

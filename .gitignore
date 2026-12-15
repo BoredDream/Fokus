@@ -22,7 +22,7 @@ backups/
 *.sql
 *.bak
 
-# Working artifacts (final reference images live in design/screens/settings/)
+# Working artifacts (final reference images live in design/screens/{settings,detail}/)
 design/prototype/shots/
 tmp/
 *.tmp
@@ -33,6 +33,7 @@ target/
 node_modules/
 .gradle/
 local.properties
+dist/
 *.apk
 *.aab
 *.iml

@@ -2,7 +2,7 @@
 
 个人使用的 RSS 阅读器。打开首页先看标题，右滑选择订阅源，感兴趣再进详情。客户端采用 **Rust + Slint**，与网页版共用现有 Miniflux 账号。
 
-**交接基线 · 2026-12-15**　服务端已部署，客户端设计已确认（[设置页](docs/12-Settings-Design.md)、[详情页](docs/13-Detail-Design.md)），正准备进入 Android 实现。本文档记录的是要做的产品和已验证的服务端条件；Android 工程状态以 [开发计划](docs/10-Development-Plan.md) 为准。
+**交接基线 · 2026-12-16**　服务端已部署，客户端设计已确认（[设置页](docs/12-Settings-Design.md)、[详情页](docs/13-Detail-Design.md)），Android 实现已起步：[app/](app/README.md) 已有可构建的首页模拟数据切片和 arm64/x86_64 调试 APK。**尚未在模拟器或真机上运行验证**，由用户接手测试；工程状态以 [开发计划](docs/10-Development-Plan.md) 为准。
 
 公开仓库：<https://github.com/BoredDream/Fokus>。
 
@@ -19,6 +19,7 @@
 | 工作 | 主文档 | 配套材料 |
 | --- | --- | --- |
 | 明确产品范围 | [01 产品需求 PRD](docs/01-PRD.md) | [决策记录和留白](docs/decisions/README.md) |
+| 构建 Android 客户端 | [app/README](app/README.md) | [首页模拟切片](app/ui/app.slint)、[构建脚本](app/scripts/build-android.ps1)、[实现记录](docs/10-Development-Plan.md) |
 | 组织客户端代码 | [02 架构](docs/02-Architecture.md) | [03 技术规格 Spec](docs/03-Technical-Spec.md) |
 | 还原首页和侧栏 | [04 视觉参考](docs/04-Design-System.md) | [05 交互规格](docs/05-Interaction-Spec.md) |
 | 设计设置页 | [12 设置页设计](docs/12-Settings-Design.md) | [可交互原型](design/prototype/settings.html)、[参考图](design/screens/settings/)、[D01](docs/decisions/README.md) |
@@ -37,4 +38,4 @@
 
 ## 给下一位 Agent 的交接语
 
-> 你在 Fokus 项目目录中接手 Android 客户端。先阅读根目录 AGENTS.md 和 README.md，按本次任务查阅 PRD、Spec、设置页/详情页设计和参考图。Rust + Slint、右侧小图、右滑订阅源、三个底栏入口，以及设置页（[12](docs/12-Settings-Design.md)、D01）与详情页（[13](docs/13-Detail-Design.md)、D02）的设计已经确定，用户已要求开始实现。已确认部分沿用 12/13，新增或改动先和我讨论；D03–D08 的留白按待定记录处理。已有服务端保持原状。
+> 你在 Fokus 项目目录中接手 Android 客户端。先阅读根目录 AGENTS.md 和 README.md，按本次任务查阅 PRD、Spec、设置页/详情页设计和参考图。Rust + Slint、右侧小图、右滑订阅源、三个底栏入口，以及设置页（[12](docs/12-Settings-Design.md)、D01）与详情页（[13](docs/13-Detail-Design.md)、D02）的设计已经确定。实现已起步：`app/` 是 Android 工程，当前只有首页模拟数据切片，编译与 APK 打包已验证，运行验证由用户进行；下一步按 [开发计划](docs/10-Development-Plan.md) 补齐交互、侧栏、详情与网络。已确认部分沿用 12/13，新增或改动先和我讨论；D03–D08 的留白按待定记录处理。已有服务端保持原状。
