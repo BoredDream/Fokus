@@ -777,7 +777,7 @@
               <button class="seg ${inApp ? 'is-active' : ''}" data-action="reading-open" data-value="inapp">应用内阅读</button>
               <button class="seg ${!inApp ? 'is-active' : ''}" data-action="reading-open" data-value="browser">系统浏览器</button>
             </div>
-            <p class="hint">${inApp ? '在 Fokus 详情页阅读全文，保留来源、配图与阅读字号。' : '把原文交给系统默认浏览器打开。'}点开文章即标记已读，两种方式相同。</p>
+            <p class="hint">${inApp ? '在 Fokus 详情页阅读全文，保留来源、配图与阅读字号。内容成功展示后自动标记已读；正文加载失败或无正文时保持未读。' : '把原文交给系统默认浏览器打开，点开即标记已读。'}</p>
           </div>
         </div>
         <div class="section-head"><span class="label">阅读位置</span></div>
@@ -792,7 +792,7 @@
         </div>
         <div class="note-card">
           ${ico('info')}
-          <span><strong>已经固定的规则：</strong>点开文章即标记已读，只滚动列表不会改变状态；返回列表后，读过的文章以更轻的样式留在原位。</span>
+          <span><strong>已经确定的规则：</strong>内容成功展示后自动标记已读；正文加载失败或无正文时保持原状态。只滚动列表不会改变状态；返回列表后，读过的文章以更轻的样式留在原位。</span>
         </div>
       </main>`;
     },

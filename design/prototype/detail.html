@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fokus · 详情页样稿</title>
+<style>
+  :root { --font: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--font); color: #181b21; background: #eef0f3; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+  a { color: inherit; }
+  img { display: block; }
+  p { margin: 0; }
+
+  /* ---------- review workbench (outside the phone) ---------- */
+  .workbench { display: flex; min-height: 100vh; }
+  .devbar {
+    width: 280px; flex: 0 0 280px; height: 100vh; position: sticky; top: 0;
+    overflow-y: auto; background: #fff; border-right: 1px solid #e6e9ee;
+    padding: 26px 20px 30px;
+  }
+  .dev-brand { font-size: 20px; font-weight: 800; letter-spacing: -.5px; line-height: 1.2; color: #181b21; }
+  .dev-brand .dot { color: #265ce8; }
+  .dev-brand em { font-style: normal; font-weight: 500; font-size: 12px; color: #858b93; margin-left: 7px; letter-spacing: 0; }
+  .dev-sub { margin: 6px 0 22px; font-size: 11.5px; color: #858b93; line-height: 1.6; }
+  .dev-group { margin-bottom: 20px; }
+  .dev-label { font-size: 11.5px; font-weight: 600; color: #858b93; letter-spacing: .4px; margin-bottom: 8px; }
+  .dev-article {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    padding: 8px 9px; border-radius: 9px; font-size: 13px; color: #39414d;
+    margin-bottom: 2px; text-align: left;
+  }
+  .dev-article img { width: 16px; height: 16px; border-radius: 4px; object-fit: cover; flex: none; }
+  .dev-article span { flex: 1; }
+  .dev-article small { color: #a5acb6; font-size: 10.5px; white-space: nowrap; }
+  .dev-article:hover { background: #f5f7fa; }
+  .dev-article.is-active { background: #e8f0fe; color: #265ce8; font-weight: 600; }
+  .dev-article.is-active small { color: #6f8fe8; }
+  .dev-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 12px; color: #646b77; }
+  .dev-seg { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; background: #f2f4f7; border-radius: 9px; padding: 2px; }
+  .dev-seg button { padding: 5px 8px; border-radius: 7px; font-size: 11.5px; color: #646b77; white-space: nowrap; }
+  .dev-seg button.is-active { background: #fff; color: #265ce8; font-weight: 600; box-shadow: 0 1px 3px rgba(24,27,33,.08); }
+  .dev-btn { width: 100%; padding: 8px 10px; border-radius: 9px; background: #f5f7fa; color: #39414d; font-size: 12.5px; margin-bottom: 7px; text-align: left; }
+  .dev-btn:hover { background: #eef1f5; }
+  .dev-btn.is-active { background: #e8f0fe; color: #265ce8; font-weight: 600; }
+  .dev-note { font-size: 11px; line-height: 1.7; color: #858b93; margin: 0 0 7px; }
+  .dev-sep { height: 1px; background: #eef1f4; margin: 18px 0; }
+  .dev-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; background: #f3f5f8; color: #646b77; font-size: 10px; margin-left: 4px; }
+
+  .stage { flex: 1; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 34px 28px 46px; background: #eef0f3; }
+
+  /* ---------- capture mode: only the phone, 394x802 ---------- */
+  body.capture { background: #fff; overflow: hidden; }
+  body.capture .devbar { display: none; }
+  body.capture .workbench { display: block; min-height: 0; }
+  body.capture .stage { display: block; padding: 0; background: #fff; min-height: 0; }
+  body.capture .phone { box-shadow: inset 0 0 0 2px #d9dbdf; }
+
+  /* ---------- phone & tokens ---------- */
+  .phone {
+    width: 394px; height: 802px; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; border-radius: 32px;
+    box-shadow: inset 0 0 0 2px #d9dbdf, 0 28px 70px rgba(24, 27, 33, .18);
+    background: var(--bg); color: var(--text);
+    --bg: #ffffff;
+    --surface: #f7f9fc;
+    --surface-2: #f2f4f7;
+    --text: #181b21;
+    --text-2: #39414d;
+    --secondary: #646b77;
+    --muted: #858b93;
+    --faint: #a5acb6;
+    --line: #eaecef;
+    --line-soft: #f1f3f6;
+    --accent: #265ce8;
+    --accent-ink: #265ce8;
+    --accent-soft: #e8f0fe;
+    --body: #363e4a;
+    --quote: #4d5766;
+    --link: #265ce8;
+    --code-bg: #f6f8fb;
+    --code-border: #edf0f4;
+    --dash: #d6dce5;
+    --tab-inactive: #646b77;
+    --home-indicator: #181b21;
+    --read-size: 18px;
+  }
+  .phone[data-theme="dark"] {
+    --bg: #101216;
+    --surface: #171a20;
+    --surface-2: #1d2128;
+    --text: #eef0f4;
+    --text-2: #c8ced8;
+    --secondary: #9ba3ae;
+    --muted: #7e8794;
+    --faint: #626b78;
+    --line: #232831;
+    --line-soft: #1c2129;
+    --accent: #5b86ff;
+    --accent-ink: #9db4ff;
+    --accent-soft: #1e2b4a;
+    --body: #c9cfd9;
+    --quote: #b3bcc9;
+    --link: #8faeff;
+    --code-bg: #171a20;
+    --code-border: #262c36;
+    --dash: #343b46;
+    --tab-inactive: #8d95a1;
+    --home-indicator: #e8ebf0;
+  }
+
+  /* ---------- system chrome ---------- */
+  .statusbar { flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 25px 0 27px; color: var(--text); }
+  .statusbar .time { font-size: 15px; font-weight: 700; letter-spacing: .2px; line-height: 1; }
+  .status-icons { display: flex; align-items: center; gap: 5px; }
+  .status-icons svg { display: block; fill: currentColor; }
+  .home-bar { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); width: 116px; height: 4px; border-radius: 999px; background: var(--home-indicator); z-index: 40; pointer-events: none; }
+
+  .ico { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .ico svg { width: 20px; height: 20px; display: block; }
+
+  /* ---------- detail top bar ---------- */
+  .topbar { flex: 0 0 48px; height: 48px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 5; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); flex: none; }
+  .icon-btn:active { background: var(--surface-2); }
+  .icon-btn .ico svg { width: 21px; height: 21px; }
+  .topbar .source { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; padding-left: 2px; }
+  .topbar .source img { width: 20px; height: 20px; border-radius: 6px; object-fit: cover; flex: none; }
+  .topbar .source span { font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { display: flex; align-items: center; gap: 1px; flex: none; }
+  .icon-btn.star { color: var(--secondary); }
+  .icon-btn.star.is-on { color: var(--accent); }
+
+  /* ---------- reader / article ---------- */
+  .reader { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 17px 20px 40px; scrollbar-width: none; }
+  .reader::-webkit-scrollbar { display: none; }
+  .article-head { margin-bottom: 16px; }
+  .kicker { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; font-size: 11px; line-height: 16px; color: var(--muted); }
+  .type-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 10.5px; font-weight: 600; letter-spacing: .2px; }
+  .kicker .extra { font-size: 11px; color: var(--muted); }
+  .article-head h1 { margin: 0; font-size: 24px; line-height: 1.36; font-weight: 700; letter-spacing: -.15px; color: var(--text); word-break: break-word; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 10px; font-size: 12px; line-height: 18px; color: var(--secondary); }
+  .meta img, .list-meta img { width: 15px; height: 15px; border-radius: 4px; object-fit: cover; margin-right: 1px; flex: none; }
+  .meta .dot, .list-meta .dot { color: var(--faint); margin: 0 1px; }
+
+  .body { margin-top: 18px; }
+  .body p { font-size: var(--read-size); line-height: 1.82; color: var(--body); margin: 0 0 16px; letter-spacing: .015em; }
+  .body h2 { font-size: calc(var(--read-size) * 1.16); line-height: 1.45; font-weight: 700; color: var(--text); margin: 26px 0 10px; letter-spacing: -.1px; }
+  .body h3 { font-size: calc(var(--read-size) * 1.04); line-height: 1.5; font-weight: 600; color: var(--text); margin: 22px 0 8px; }
+  .body a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .body blockquote { margin: 20px 0; padding: 11px 14px 11px 15px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 12px 12px 0; }
+  .body blockquote p { margin: 0; color: var(--quote); line-height: 1.78; }
+  .body ul, .body ol { margin: 0 0 16px; padding-left: 22px; }
+  .body li { font-size: var(--read-size); line-height: 1.76; color: var(--body); margin-bottom: 5px; }
+  .body pre { margin: 16px 0 18px; padding: 12px 14px; background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 12px; overflow-x: auto; font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; line-height: 1.7; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .body pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+  .body code { font-family: "JetBrains Mono", Consolas, monospace; font-size: .86em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; color: var(--text-2); }
+
+  /* gallery */
+  .gallery { margin-top: 4px; }
+  .shot { margin: 0 0 17px; }
+  .shot img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; background: var(--surface); }
+  .shot .cap { display: flex; gap: 6px; margin-top: 7px; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+  .cap .num { color: var(--accent-ink); font-weight: 600; font-size: 10.5px; letter-spacing: .2px; flex: none; padding-top: 1px; }
+  .img-fail { width: 100%; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--surface); border: 1px dashed var(--dash); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); }
+  .img-fail .ico svg { width: 27px; height: 27px; }
+  .img-fail .fail-t { font-size: 12px; }
+  .img-fail .fail-btn { font-size: 11.5px; font-weight: 600; color: var(--accent-ink); padding: 3px 9px; border-radius: 8px; background: var(--accent-soft); }
+
+  /* video */
+  .video-card { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000; margin: 2px 0 15px; }
+  .video-card img { width: 100%; height: 100%; object-fit: cover; opacity: .93; }
+  .video-card .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 52%, rgba(0,0,0,.38) 100%); }
+  .play-ring { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.94); color: #14161a; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+  .play-ring .ico svg { width: 24px; height: 24px; margin-left: 2px; }
+  .play-ring.link-ring .ico svg { width: 22px; height: 22px; margin-left: 0; }
+  .video-duration { position: absolute; right: 10px; bottom: 10px; padding: 3px 7px; border-radius: 7px; background: rgba(11,12,14,.72); color: #fff; font-size: 11px; font-weight: 500; letter-spacing: .2px; }
+  .video-tag { position: absolute; left: 10px; top: 10px; padding: 4px 8px; border-radius: 8px; background: rgba(11,12,14,.62); color: #fff; font-size: 10.5px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+  .video-tag .ico svg { width: 12px; height: 12px; }
+  .video-note { margin: -4px 0 15px; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+
+  /* summary / external link CTA */
+  .summary-card { margin-top: 18px; padding: 14px 15px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-soft); }
+  .summary-card p { font-size: var(--read-size); line-height: 1.8; color: var(--body); margin: 0; }
+  .link-cta { margin-top: 16px; padding: 14px 15px; border-radius: 16px; background: var(--accent-soft); }
+  .link-cta .cta-title { font-size: 14px; font-weight: 600; color: var(--text); line-height: 21px; }
+  .link-cta .cta-desc { margin-top: 3px; font-size: 11.5px; line-height: 1.65; color: var(--secondary); }
+  .link-cta .btn-primary { margin-top: 12px; width: 100%; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 6px 16px rgba(38, 92, 232, .18); }
+  .link-cta .btn-primary .ico svg { width: 15px; height: 15px; }
+  .link-cta.is-missing { background: var(--surface); border: 1px solid var(--line-soft); }
+
+  /* empty / failure states */
+  .state-card { margin-top: 18px; padding: 22px 16px 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-soft); display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .state-ico { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); color: var(--muted); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .state-ico .ico svg { width: 21px; height: 21px; }
+  .state-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .state-desc { margin-top: 5px; font-size: 11.5px; line-height: 1.65; color: var(--muted); max-width: 282px; }
+  .state-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  .btn-soft, .btn-outline { height: 38px; padding: 0 14px; border-radius: 11px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+  .btn-soft { background: var(--accent-soft); color: var(--accent-ink); }
+  .btn-outline { border: 1px solid var(--line); background: transparent; color: var(--text-2); }
+  .btn-soft .ico svg, .btn-outline .ico svg { width: 14px; height: 14px; }
+
+  /* source footer */
+  .source-foot { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .source-box { display: flex; align-items: center; gap: 10px; }
+  .source-box img { width: 24px; height: 24px; border-radius: 7px; object-fit: cover; flex: none; }
+  .source-info { flex: 1; min-width: 0; }
+  .source-name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 19px; }
+  .source-desc { font-size: 11px; color: var(--muted); line-height: 16px; }
+  .source-btn { height: 32px; padding: 0 10px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; flex: none; }
+  .source-btn .ico svg { width: 13px; height: 13px; }
+  .copyright { margin-top: 12px; font-size: 10.5px; line-height: 1.6; color: var(--faint); }
+
+  /* ---------- list context (only for entry/return demonstration) ---------- */
+  .home-head { flex: 0 0 46px; height: 46px; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; padding: 2px 12px 0; border-bottom: 1px solid var(--line); }
+  .home-head .logo { text-align: center; font-size: 22px; font-weight: 800; letter-spacing: -.5px; line-height: 1; color: var(--text); }
+  .home-head .logo .dot { color: var(--accent); }
+  .home-head .icon-btn { width: 38px; height: 38px; }
+  .list { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .list::-webkit-scrollbar { display: none; }
+  .list-row { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 15px 20px; border-bottom: 1px solid var(--line); text-align: left; }
+  .list-row:active { background: var(--surface); }
+  .list-copy { flex: 1 1 auto; min-width: 0; display: block; }
+  .list-title { font-size: 17px; line-height: 1.46; font-weight: 600; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .list-row.is-read .list-title { color: var(--muted); font-weight: 400; }
+  .list-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 9px; font-size: 12.5px; line-height: 18px; color: var(--secondary); }
+  .list-thumb { width: 110px; height: 74px; border-radius: 10px; object-fit: cover; flex: none; background: var(--surface-2); }
+  .tabbar { flex: 0 0 80px; height: 80px; position: relative; border-top: 1px solid var(--line); padding: 8px 30px 0; display: flex; justify-content: space-between; }
+  .tab { width: 82px; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; color: var(--tab-inactive); }
+  .tab .ico svg { width: 23px; height: 23px; }
+  .tab span { font-size: 11.5px; font-weight: 600; line-height: 16px; letter-spacing: .1px; }
+  .tab.is-active { color: var(--accent); }
+
+  /* ---------- full-screen player ---------- */
+  .player { position: absolute; inset: 0; z-index: 60; background: #07080a; color: #fff; display: flex; flex-direction: column; }
+  .p-backdrop { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(28px) brightness(.42) saturate(.9); transform: scale(1.15); opacity: .9; }
+  .player .statusbar { color: #fff; position: relative; z-index: 2; }
+  .player .home-bar { background: #fff; }
+  .p-top { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; padding: 2px 12px 10px; background: linear-gradient(180deg, rgba(5,6,8,.6), rgba(5,6,8,0)); }
+  .p-top .icon-btn { color: #fff; }
+  .p-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; color: #fff; }
+  .p-stage { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: transparent; }
+  .p-stage img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: .9; }
+  .p-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 35%, rgba(0,0,0,.32) 100%); }
+  .p-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.95); color: #111; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .p-big .ico svg { width: 28px; height: 28px; }
+  .player.is-playing .p-big { opacity: 0; pointer-events: none; }
+  .p-bottom { position: relative; z-index: 1; padding: 18px 22px 34px; background: linear-gradient(0deg, rgba(5,6,8,.88), rgba(5,6,8,0)); }
+  .p-progress { display: flex; align-items: center; gap: 10px; }
+  .p-bar { flex: 1; height: 3px; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .p-fill { height: 100%; border-radius: 999px; background: #fff; }
+  .p-time { font-size: 11px; color: rgba(255,255,255,.78); font-variant-numeric: tabular-nums; flex: none; }
+  .p-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+  .p-play-small { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; color: #fff; }
+  .p-play-small .ico svg { width: 20px; height: 20px; }
+  .p-speed { padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: 11.5px; color: #fff; }
+  .p-ext { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: rgba(255,255,255,.84); padding: 6px 9px; border-radius: 9px; background: rgba(255,255,255,.1); }
+  .p-ext .ico svg { width: 13px; height: 13px; }
+
+  .toast { position: absolute; left: 50%; bottom: 44px; transform: translate(-50%, 8px); z-index: 90; padding: 9px 15px; border-radius: 999px; background: rgba(24, 27, 33, .9); color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: all .2s ease; }
+  .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+  .phone[data-theme="dark"] .toast { background: rgba(238, 240, 244, .94); color: #181b21; }
+</style>
+</head>
+<body>
+<div class="workbench">
+  <aside class="devbar" id="devbar"></aside>
+  <div class="stage">
+    <div class="phone" id="phone" data-theme="light"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const phone = document.getElementById('phone');
+  const devbar = document.getElementById('devbar');
+
+  /* ---------------- icons ---------------- */
+  const ICONS = {
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1L3.2 9.4l6.1-.9L12 3Z"/></svg>',
+    starFill: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1L3.2 9.4l6.1-.9L12 3Z"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>',
+    external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.2v13.6L19 12 8 5.2Z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>',
+    imageOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 15-4.4-4.4L7.2 20"/><path d="m3 3 18 18"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    homeFill: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.7c.37 0 .73.12 1.03.35l8 6.63c.6.5.95 1.24.95 2.02V20a2 2 0 0 1-2 2h-5.2v-6.4H9.22V22H4a2 2 0 0 1-2-2v-8.3c0-.78.35-1.52.95-2.02l8-6.63c.3-.23.66-.35 1.05-.35Z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z"/></svg>',
+    bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+  };
+  const icon = (name) => `<span class="ico">${ICONS[name] || ''}</span>`;
+  const pad = (n) => String(n).padStart(2, '0');
+
+  const statusbar = `
+    <div class="statusbar">
+      <span class="time">9:41</span>
+      <span class="status-icons">
+        <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 10.8a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6Zm-3.6-3.4a5.3 5.3 0 0 1 7.2 0l1.2-1.3a7 7 0 0 0-9.6 0l1.2 1.3Zm-2.6-2.8a9 9 0 0 1 12.4 0l1.2-1.3a10.7 10.7 0 0 0-14.8 0l1.2 1.3Z"/></svg>
+        <svg width="26" height="13" viewBox="0 0 26 13"><rect x=".8" y="1.4" width="21" height="10.2" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.6" y="3.2" width="17.4" height="6.6" rx="1.8"/><path d="M23.6 4.6v3.8c1.1-.3 1.6-.9 1.6-1.9s-.5-1.6-1.6-1.9Z" opacity=".5"/></svg>
+      </span>
+    </div>`;
+
+  /* ---------------- demo content ---------------- */
+  const ARTICLES = {
+    long: {
+      id: 'long', label: '长文', type: 'long',
+      source: '少数派', icon: 'assets/feed-sspai.png', author: '林川', time: '8 分钟前',
+      title: '给手机做减法，我只留下了七个小组件',
+      url: 'https://sspai.com/post/0001',
+      blocks: [
+        { t: 'p', text: '上个月我把手机恢复出厂设置，只装回了七个小组件。不是追求极简的仪式感，而是想弄清楚：每天真正会用的东西，到底有多少。' },
+        { t: 'h2', text: '先删掉「可能会用」' },
+        { t: 'p', text: '最难删的不是社交软件，而是那些「以后可能会用」的工具。它们安安静静地占着首屏，每次亮屏都让人想起一件没做完的事。' },
+        { t: 'quote', text: '如果一个工具需要我先想起它，那它大概率没有在帮我。' },
+        { t: 'h2', text: '留下的七个' },
+        { t: 'ol', items: [
+          '日历：只看接下来三天，不翻月视图。',
+          '备忘录：输入框放在第一屏，想到就记。',
+          '相机：不需要解锁就能打开。',
+          '地图：只留通勤和常去的城市。',
+          '音乐：一张专辑循环，而不是无限推荐。',
+          '阅读器：把订阅源收在一处，按标题挑着看。',
+          '计时器：专注二十五分钟，到点就停。',
+        ] },
+        { t: 'h2', text: '一个小例子' },
+        { t: 'p', text: '我把常看的几个订阅源放进同一个阅读器，用一段很短的规则把标题整理成统一格式：' },
+        { t: 'code', text: '[\n  { "name": "少数派", "route": "/sspai/index" },\n  { "name": "IT之家", "route": "/ithome/it" },\n  { "name": "36 氪快讯", "route": "/36kr/newsflashes" }\n]' },
+        { t: 'p', text: '规则很短，但它把「打开哪个 App」变成了「今天想读什么」。这件事本身，比任何一款工具都重要。' },
+        { t: 'h3', text: '不是所有人都需要这样' },
+        { t: 'p', text: '如果你每天都要用某个工具完成工作，它当然值得留在首屏。减法不是目的；<a href="#" data-ext>把注意力留给真正重要的事</a>，才是。' },
+        { t: 'p', text: '手机是工具，不是仓库。清掉一些东西之后，屏幕安静了，脑子也跟着安静了一点。' },
+      ],
+    },
+    short: {
+      id: 'short', label: '短动态', type: 'short',
+      source: '果壳', icon: 'assets/feed-guokr.png', author: '迟夏', time: '2 小时前',
+      title: '为什么记得住旋律，却总是忘记歌词？',
+      url: 'https://www.guokr.com/article/0001',
+      blocks: [
+        { t: 'p', text: '旋律和语言走的是两条不同的记忆通路。前者靠节奏、音高和情绪绑定，后者依赖语义和顺序，所以一段旋律可以在脑海里循环一整天，歌词却卡在嘴边。' },
+        { t: 'p', text: '下次再忘词时，先哼一遍副歌——旋律往往比文字更诚实。' },
+      ],
+    },
+    gallery: {
+      id: 'gallery', label: '图集', type: 'gallery',
+      source: '图虫', icon: 'assets/feed-tuchong.png', author: '山野来信', time: '1 小时前',
+      title: '在川西守候三天，等到了贡嘎的日照金山',
+      url: 'https://tuchong.com/0001',
+      intro: '第三次上到垭口，云层终于在东边裂开一道缝。',
+      images: [
+        { src: 'assets/detail-gallery-1.jpg', cap: '清晨六点，第一束光落在山脊上' },
+        { src: 'assets/detail-gallery-2.jpg', cap: '云海散开，山体露出轮廓' },
+        { src: 'assets/detail-gallery-3.jpg', cap: '垭口背阴处还留着残雪' },
+        { src: 'assets/detail-gallery-4.jpg', cap: '下撤路上的溪谷' },
+        { src: 'assets/detail-gallery-5.jpg', cap: '回程时，山谷重新被云填满' },
+      ],
+    },
+    video: {
+      id: 'video', label: '视频', type: 'video',
+      source: '哔哩哔哩', icon: 'assets/feed-bilibili.png', author: '岛屿漫游', time: '26 分钟前',
+      title: '从江之岛到镰仓，坐一趟海边电车',
+      url: 'https://www.bilibili.com/video/0001',
+      cover: 'assets/detail-video-cover.jpg', duration: '08:36',
+      desc: [
+        '从江之岛出发，沿着湘南海岸线一路坐到镰仓。车窗外的海面在午后变得很亮，电车拐弯时，整片海像被慢慢展开。',
+        '视频里记录了几个沿途的小站，以及那趟只开两节车厢的慢车。',
+      ],
+    },
+    link: {
+      id: 'link', label: '外链摘要', type: 'link',
+      source: '爱范儿', icon: 'assets/feed-ifanr.png', author: '江禾', time: '4 小时前',
+      title: '当相机只剩一颗快门按钮',
+      url: 'https://www.ifanr.com/0001',
+      summary: '据爱范儿报道，一家影像公司正在测试一种只保留快门按钮的相机原型，试图把拍摄决策重新交还给使用者。该原型取消了模式转盘、回放键与大部分菜单，只留下取景、快门和一个用于切换胶片的拨杆。',
+    },
+    missing: {
+      id: 'missing', label: '缺失与异常', type: 'missing',
+      source: '稀土掘金', icon: 'assets/feed-juejin.png', author: null, time: '3 小时前',
+      title: '这周值得一读的 5 篇技术文章',
+      url: 'https://juejin.cn/post/0001',
+      thumb: null,
+    },
+  };
+  ARTICLES.video.thumb = 'assets/thumb-train.png';
+  ARTICLES.gallery.thumb = 'assets/detail-gallery-1.jpg';
+  ARTICLES.long.thumb = null;
+  ARTICLES.short.thumb = null;
+  ARTICLES.link.thumb = null;
+  ARTICLES.missing.thumb = null;
+  const LIST_ORDER = ['long', 'video', 'short', 'gallery', 'link', 'missing'];
+  const DEV_ORDER = ['long', 'short', 'gallery', 'video', 'link', 'missing'];
+  const SIZE_LABELS = ['小', '标准', '大', '特大'];
+  const READ_SIZES = [16, 18, 20, 22];
+
+  function defaultFault(id) { return id === 'missing' ? 'empty' : 'none'; }
+  // A read is only submitted once readable content is actually shown.
+  // Load failure / empty body keeps the previous state (an unread item stays unread).
+  function contentAvailable(a, fault) {
+    if (a.type === 'link') return true;
+    if (a.type === 'missing') return false;
+    return fault === 'none';
+  }
+
+  /* ---------------- state ---------------- */
+  const initialArticle = ARTICLES[q.get('article')] ? q.get('article') : (q.get('player') === '1' ? 'video' : 'long');
+  const sizeParam = q.get('size');
+  const sizeNum = sizeParam === null ? 1 : Number(sizeParam);
+  const state = {
+    screen: q.get('screen') === 'list' ? 'list' : 'detail',
+    articleId: initialArticle,
+    theme: q.get('theme') === 'dark' ? 'dark' : 'light',
+    sizeIdx: Number.isFinite(sizeNum) ? Math.min(3, Math.max(0, Math.round(sizeNum))) : 1,
+    readIds: new Set((q.get('read') || '').split(',').filter((x) => ARTICLES[x])),
+    starred: q.get('star') === '1',
+    fault: q.get('fault') || defaultFault(initialArticle),
+    galleryFail: q.get('galleryfail') === '1',
+    videoLink: q.get('video') === 'link',
+    linkMissing: q.get('link') === 'missing',
+    player: false,
+    playing: q.get('playing') === '1',
+    listScroll: 0,
+    capture: q.get('capture') === '1',
+  };
+  if (state.screen === 'detail' && contentAvailable(ARTICLES[state.articleId], state.fault)) state.readIds.add(state.articleId);
+  state.player = q.get('player') === '1' && state.screen === 'detail' && ARTICLES[state.articleId].type === 'video' && !state.videoLink && state.fault !== 'body-fail';
+  if (!state.capture) document.body.classList.remove('capture');
+  else document.body.classList.add('capture');
+
+  /* ---------------- html helpers ---------------- */
+  function metaInner(a) {
+    const parts = [a.source, a.author, a.time].filter(Boolean);
+    return (a.icon ? `<img src="${a.icon}" alt="">` : '') + parts.map((p, i) => `${i ? '<span class="dot">·</span>' : ''}<span>${p}</span>`).join('');
+  }
+  function kickerHTML(a) {
+    let label = '', extra = '';
+    if (a.type === 'gallery') { label = '图集'; extra = `${a.images.length} 张`; }
+    else if (a.type === 'video') { label = '视频'; extra = a.duration; }
+    else if (a.type === 'link') { label = '摘要'; extra = '只有外链'; }
+    if (!label) return '';
+    return `<div class="kicker"><span class="type-pill">${label}</span><span class="extra">${extra}</span></div>`;
+  }
+  function headHTML(a) {
+    return `<header class="article-head">${kickerHTML(a)}<h1>${a.title}</h1><div class="meta">${metaInner(a)}</div></header>`;
+  }
+  const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function blocksHTML(blocks) {
+    return blocks.map((b) => {
+      if (b.t === 'p') return `<p>${b.text}</p>`;
+      if (b.t === 'h2') return `<h2>${b.text}</h2>`;
+      if (b.t === 'h3') return `<h3>${b.text}</h3>`;
+      if (b.t === 'quote') return `<blockquote><p>${b.text}</p></blockquote>`;
+      if (b.t === 'ol') return `<ol>${b.items.map((i) => `<li>${i}</li>`).join('')}</ol>`;
+      if (b.t === 'code') return `<pre><code>${escapeHtml(b.text)}</code></pre>`;
+      return '';
+    }).join('');
+  }
+  function sourceFootHTML(a) {
+    const canOpen = !!a.url && !state.linkMissing;
+    return `<footer class="source-foot">
+      <div class="source-box">
+        <img src="${a.icon}" alt="">
+        <div class="source-info">
+          <div class="source-name">${a.source}</div>
+          <div class="source-desc">${canOpen ? '原文链接' : '原文链接不可用'}</div>
+        </div>
+        ${canOpen ? `<button class="source-btn" data-action="open-original">原文 ${icon('external')}</button>` : ''}
+      </div>
+      <div class="copyright">内容来自 ${a.source}，版权归原作者所有</div>
+    </footer>`;
+  }
+  function stateCardHTML(iconName, title, desc, actions) {
+    return `<div class="state-card">
+      <div class="state-ico">${icon(iconName)}</div>
+      <div class="state-title">${title}</div>
+      <div class="state-desc">${desc}</div>
+      ${actions.length ? `<div class="state-actions">${actions.join('')}</div>` : ''}
+    </div>`;
+  }
+  function originalBtn() {
+    return `<button class="btn-outline" data-action="open-original">打开原文 ${icon('external')}</button>`;
+  }
+  function linkCtaHTML(cfg) {
+    if (cfg.missing) {
+      return `<div class="link-cta is-missing">
+        <div class="cta-title">原文链接不可用</div>
+        <div class="cta-desc">${cfg.missingDesc || '这条内容没有提供可打开的原文地址。'}</div>
+      </div>`;
+    }
+    return `<div class="link-cta">
+      <div class="cta-title">${cfg.title}</div>
+      <div class="cta-desc">${cfg.desc}</div>
+      <button class="btn-primary" data-action="open-original">${cfg.label} ${icon('external')}</button>
+    </div>`;
+  }
+
+  function galleryHTML(a) {
+    const figs = a.images.map((img, i) => {
+      const failed = state.galleryFail && i === 2;
+      const cap = `<figcaption class="cap"><span class="num">${pad(i + 1)}</span><span>${img.cap}</span></figcaption>`;
+      if (failed) {
+        return `<figure class="shot"><div class="img-fail">${icon('imageOff')}<span class="fail-t">这张图片没有加载出来</span><button class="fail-btn" data-action="retry-image">重试</button></div>${cap}</figure>`;
+      }
+      return `<figure class="shot"><img src="${img.src}" alt="">${cap}</figure>`;
+    }).join('');
+    return `<div class="body"><p>${a.intro}</p><div class="gallery">${figs}</div></div>`;
+  }
+
+  function videoCardHTML(a, linkOnly) {
+    if (linkOnly) {
+      return `<button class="video-card is-link" data-action="open-video-original" aria-label="在浏览器观看视频">
+        <img src="${a.cover}" alt="">
+        <span class="shade"></span>
+        <span class="video-tag">${icon('external')} 原视频页面</span>
+        <span class="play-ring link-ring">${icon('external')}</span>
+        <span class="video-duration">${a.duration}</span>
+      </button>`;
+    }
+    return `<button class="video-card" data-action="play-video" aria-label="播放视频">
+      <img src="${a.cover}" alt="">
+      <span class="shade"></span>
+      <span class="play-ring">${icon('play')}</span>
+      <span class="video-duration">${a.duration}</span>
+    </button>`;
+  }
+
+  function videoHTML(a) {
+    if (state.videoLink) {
+      return `<div class="body">
+        ${videoCardHTML(a, true)}
+        ${linkCtaHTML({ missing: state.linkMissing, title: '这个视频只提供原页面', desc: '无法在应用内播放，可在浏览器中打开原视频页面。', label: '在浏览器观看', missingDesc: '这个视频只提供原页面，但原文链接也不可用。' })}
+        ${a.desc.map((p) => `<p>${p}</p>`).join('')}
+        <div class="copyright">内容来自 ${a.source}，版权归原作者所有</div>
+      </div>`;
+    }
+    return `<div class="body">
+      ${videoCardHTML(a, false)}
+      ${a.desc.map((p) => `<p>${p}</p>`).join('')}
+    </div>`;
+  }
+
+  function linkHTML(a) {
+    return `<div class="body">
+      <div class="summary-card"><p>${a.summary}</p></div>
+      ${linkCtaHTML({ missing: state.linkMissing, title: '全文在来源网站', desc: 'Fokus 只收到摘要与原文链接，没有完整正文。', label: '阅读原文', missingDesc: '这条内容只收到摘要，原文链接不可用。' })}
+      <div class="copyright">内容来自 ${a.source}，版权归原作者所有</div>
+    </div>`;
+  }
+
+  function missingHTML(a) {
+    if (state.fault === 'body-fail') {
+      const actions = [`<button class="btn-soft" data-action="retry-body">${icon('refresh')}重试</button>`];
+      if (a.url && !state.linkMissing) actions.push(originalBtn());
+      return `<div class="body">${stateCardHTML('alert', '正文加载失败', state.linkMissing ? '内容没有取回，原文链接也不可用，可以重试。' : '内容没有完整取回，可以重试，或直接打开原文。', actions)}</div>`;
+    }
+    const actions = [];
+    if (a.url && !state.linkMissing) actions.push(`<button class="btn-soft" data-action="open-original">去原文看看 ${icon('external')}</button>`);
+    return `<div class="body">${stateCardHTML('doc', '这条内容没有可显示的正文', state.linkMissing ? '来源只提供了标题，原文链接也不可用。' : '来源只提供了标题和原文链接，没有摘要或正文。', actions)}</div>`;
+  }
+
+  function bodyHTML(a) {
+    if (a.type === 'link') return linkHTML(a);
+    if (state.fault === 'body-fail') {
+      const actions = [`<button class="btn-soft" data-action="retry-body">${icon('refresh')}重试</button>`];
+      if (a.url && !state.linkMissing) actions.push(originalBtn());
+      return `<div class="body">${stateCardHTML('alert', '正文加载失败', state.linkMissing ? '内容没有完整取回，原文链接也不可用，可以重试。' : '内容没有完整取回，可以重试，或直接打开原文。', actions)}</div>`;
+    }
+    if (state.fault === 'empty') {
+      if (a.type === 'missing') return missingHTML(a);
+      const actions = [];
+      if (a.url && !state.linkMissing) actions.push(`<button class="btn-soft" data-action="open-original">去原文看看 ${icon('external')}</button>`);
+      return `<div class="body">${stateCardHTML('doc', '这条内容没有可显示的正文', state.linkMissing ? '原文链接也不可用。' : '来源没有提供正文，可以打开原文查看。', actions)}</div>`;
+    }
+    if (a.type === 'missing') return missingHTML(a);
+    if (a.type === 'gallery') return galleryHTML(a);
+    if (a.type === 'video') return videoHTML(a);
+    return `<div class="body">${blocksHTML(a.blocks)}</div>`;
+  }
+
+  function footerHTML(a) {
+    if (a.type === 'link') return '';
+    if (a.type === 'missing') return '';
+    if (a.type === 'video' && state.videoLink) return '';
+    if (state.fault === 'body-fail' || state.fault === 'empty') return '';
+    return sourceFootHTML(a);
+  }
+
+  function renderPlayer(a) {
+    const playIcon = state.playing ? 'pause' : 'play';
+    const canOpen = !!a.url && !state.linkMissing;
+    return `<div class="player ${state.playing ? 'is-playing' : ''}" id="player">
+      <div class="p-backdrop" style="background-image:url('${a.cover}')"></div>
+      ${statusbar}
+      <div class="p-top">
+        <button class="icon-btn" data-action="close-player" aria-label="关闭播放器">${icon('close')}</button>
+        <div class="p-title">${a.title}</div>
+        ${canOpen ? `<button class="icon-btn" data-action="open-original" aria-label="打开原文">${icon('external')}</button>` : '<span style="width:38px;flex:none"></span>'}
+      </div>
+      <div class="p-stage" data-action="toggle-play">
+        <img src="${a.cover}" alt="">
+        <div class="p-shade"></div>
+        <button class="p-big" data-action="toggle-play" aria-label="${state.playing ? '暂停' : '播放'}">${icon(playIcon)}</button>
+      </div>
+      <div class="p-bottom">
+        <div class="p-progress">
+          <span class="p-time">${state.playing ? '03:06' : '00:00'}</span>
+          <div class="p-bar"><div class="p-fill" style="width:${state.playing ? '36%' : '0%'}"></div></div>
+          <span class="p-time">${a.duration}</span>
+        </div>
+        <div class="p-row">
+          <button class="p-play-small" data-action="toggle-play" aria-label="${state.playing ? '暂停' : '播放'}">${icon(playIcon)}</button>
+          <span class="p-speed">1.0×</span>
+          ${canOpen ? `<button class="p-ext" data-action="open-original">${icon('external')} 原视频</button>` : '<span class="p-ext" style="opacity:.5">原视频不可用</span>'}
+        </div>
+      </div>
+      <div class="home-bar"></div>
+    </div>`;
+  }
+
+  function renderDetailPhone() {
+    const a = ARTICLES[state.articleId];
+    const canOpen = !!a.url && !state.linkMissing;
+    const topbar = `<header class="topbar">
+      <button class="icon-btn" data-action="back" aria-label="返回列表">${icon('back')}</button>
+      <div class="source"><img src="${a.icon}" alt=""><span>${a.source}</span></div>
+      <div class="top-actions">
+        <button class="icon-btn star ${state.starred ? 'is-on' : ''}" data-action="toggle-star" aria-label="收藏">${icon(state.starred ? 'starFill' : 'star')}</button>
+        <button class="icon-btn" data-action="share" aria-label="分享">${icon('share')}</button>
+        ${canOpen ? `<button class="icon-btn" data-action="open-original" aria-label="打开原文">${icon('external')}</button>` : ''}
+      </div>
+    </header>`;
+    const reader = `<main class="reader" id="reader"><article>${headHTML(a)}${bodyHTML(a)}</article>${footerHTML(a)}</main>`;
+    const player = state.player ? renderPlayer(a) : '';
+    return `${statusbar}${topbar}${reader}${player}<div class="home-bar"></div>`;
+  }
+
+  function tabbar() {
+    return `<nav class="tabbar" aria-label="主导航">
+      <button class="tab is-active" data-action="tab-home">${icon('homeFill')}<span>首页</span></button>
+      <button class="tab" data-action="tab-star">${icon('bookmark')}<span>收藏</span></button>
+      <button class="tab" data-action="tab-settings">${icon('gear')}<span>设置</span></button>
+    </nav>`;
+  }
+
+  function renderListPhone() {
+    const rows = LIST_ORDER.map((id) => {
+      const a = ARTICLES[id];
+      const read = state.readIds.has(id);
+      return `<button class="list-row ${read ? 'is-read' : ''}" data-open-article="${id}">
+        <span class="list-copy">
+          <span class="list-title">${a.title}</span>
+          <span class="list-meta">${metaInner(a)}</span>
+        </span>
+        ${a.thumb ? `<img class="list-thumb" src="${a.thumb}" alt="">` : ''}
+      </button>`;
+    }).join('');
+    return `${statusbar}
+      <header class="home-head">
+        <button class="icon-btn" data-action="home-menu" aria-label="订阅源">${icon('menu')}</button>
+        <div class="logo">Fokus<span class="dot">.</span></div>
+        <button class="icon-btn" data-action="home-search" aria-label="搜索">${icon('search')}</button>
+      </header>
+      <main class="list" id="list">${rows}</main>
+      ${tabbar()}<div class="home-bar"></div>`;
+  }
+
+  function renderPhone() {
+    phone.dataset.theme = state.theme;
+    phone.style.setProperty('--read-size', READ_SIZES[state.sizeIdx] + 'px');
+    phone.innerHTML = state.screen === 'list' ? renderListPhone() : renderDetailPhone();
+  }
+
+  /* ---------------- devbar ---------------- */
+  function devSeg(label, key, current, options) {
+    return `<div class="dev-row"><span>${label}</span><div class="dev-seg">${options.map(([val, text]) => `<button class="${String(current) === String(val) ? 'is-active' : ''}" data-dev-key="${key}" data-dev-value="${val}">${text}</button>`).join('')}</div></div>`;
+  }
+  function devStateHTML(a) {
+    if (state.screen === 'list') return `<p class="dev-note">当前在列表。打开过的文章会以更轻的标题显示；点击示例文章或「返回列表」查看。</p>`;
+    let html = '';
+    if (a.type === 'long' || a.type === 'short' || a.type === 'gallery' || a.type === 'video') {
+      html += devSeg('正文', 'fault', state.fault, [['none', '正常'], ['body-fail', '加载失败']]);
+    } else if (a.type === 'missing') {
+      html += devSeg('正文', 'fault', state.fault === 'body-fail' ? 'body-fail' : 'empty', [['empty', '无正文'], ['body-fail', '加载失败']]);
+    }
+    if (a.type === 'gallery') html += devSeg('图片', 'galleryFail', state.galleryFail ? '1' : '0', [['0', '正常'], ['1', '第 3 张失败']]);
+    if (a.type === 'video') html += devSeg('视频', 'videoLink', state.videoLink ? '1' : '0', [['0', '应用内播放'], ['1', '仅链接']]);
+    html += devSeg('原文链接', 'linkMissing', state.linkMissing ? '1' : '0', [['0', '可用'], ['1', '不可用']]);
+    return html;
+  }
+  function renderDevbar() {
+    const a = ARTICLES[state.articleId];
+    const articles = DEV_ORDER.map((id) => {
+      const x = ARTICLES[id];
+      const active = state.screen === 'detail' && state.articleId === id;
+      return `<button class="dev-article ${active ? 'is-active' : ''}" data-dev-article="${id}"><img src="${x.icon}" alt=""><span>${x.label}</span><small>${x.source}</small></button>`;
+    }).join('');
+    devbar.innerHTML = `
+      <div class="dev-brand">Fokus<span class="dot">.</span><em>详情页样稿</em></div>
+      <div class="dev-sub">D02 讨论稿 · 2026-12-15 · 非最终设计</div>
+      <div class="dev-group">
+        <div class="dev-label">示例文章</div>
+        ${articles}
+        <button class="dev-btn ${state.screen === 'list' ? 'is-active' : ''}" data-dev-list style="margin-top:8px">列表（查看进入 / 返回与已读）</button>
+      </div>
+      <div class="dev-group">
+        <div class="dev-label">显示</div>
+        <div class="dev-row"><span>主题</span><div class="dev-seg">
+          <button class="${state.theme === 'light' ? 'is-active' : ''}" data-dev-theme="light">浅色</button>
+          <button class="${state.theme === 'dark' ? 'is-active' : ''}" data-dev-theme="dark">深色</button>
+        </div></div>
+        <div class="dev-row"><span>阅读字号</span><div class="dev-seg">
+          ${SIZE_LABELS.map((l, i) => `<button class="${state.sizeIdx === i ? 'is-active' : ''}" data-dev-size="${i}">${l}</button>`).join('')}
+        </div></div>
+      </div>
+      <div class="dev-group">
+        <div class="dev-label">当前示例的状态</div>
+        ${devStateHTML(a)}
+      </div>
+      <div class="dev-sep"></div>
+      <div class="dev-group">
+        <div class="dev-label">已读与返回</div>
+        ${a.type === 'link' ? '' : `<button class="dev-btn" data-dev-open-fail>以「正文加载失败」打开当前示例</button>`}
+        <button class="dev-btn" data-dev-list>返回列表（查看已读样式）</button>
+        <button class="dev-btn" data-dev-reset-read>重置已读状态</button>
+        <p class="dev-note">成功展示可读内容后才标已读；正文加载失败或无正文时不标已读，保持原状态（原本未读的仍未读）；重试成功后补标。可先重置已读，再以失败态打开验证。返回列表后已读行标题变轻。</p>
+      </div>
+      <p class="dev-note">演示数据：文章、作者、来源与时间来自现有样稿或虚构示例；图片来自 Lorem Picsum（Unsplash），仅用于样稿。收藏与分享已确认放在详情顶栏；收藏列表与取消行为仍属 D03。</p>
+    `;
+  }
+
+  /* ---------------- actions ---------------- */
+  function currentScroll() { const el = phone.querySelector('.reader, .list'); return el ? el.scrollTop : 0; }
+  function renderPreserve() {
+    const y = currentScroll();
+    renderPhone();
+    const el = phone.querySelector('.reader, .list');
+    if (el) el.scrollTop = y;
+    renderDevbar();
+  }
+  function preserveScrollOnly() { renderDevbar(); }
+
+  function openArticle(id) {
+    if (!ARTICLES[id]) return;
+    state.screen = 'detail';
+    state.articleId = id;
+    state.fault = defaultFault(id);
+    state.galleryFail = false;
+    state.videoLink = false;
+    state.linkMissing = false;
+    state.starred = false;
+    state.player = false;
+    state.playing = false;
+    if (contentAvailable(ARTICLES[id], state.fault)) state.readIds.add(id);
+    renderPhone();
+    const el = phone.querySelector('.reader');
+    if (el) el.scrollTop = 0;
+    renderDevbar();
+  }
+  function goList() {
+    state.screen = 'list';
+    state.player = false;
+    state.playing = false;
+    renderPhone();
+    const el = phone.querySelector('.list');
+    if (el) el.scrollTop = state.listScroll || 0;
+    renderDevbar();
+  }
+  function toast(text) {
+    let el = phone.querySelector('.toast');
+    if (!el) { el = document.createElement('div'); el.className = 'toast'; phone.appendChild(el); }
+    el.textContent = text;
+    requestAnimationFrame(() => el.classList.add('is-show'));
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('is-show'), 1700);
+  }
+
+  devbar.addEventListener('click', (e) => {
+    const art = e.target.closest('[data-dev-article]');
+    if (art) { openArticle(art.dataset.devArticle); return; }
+    const theme = e.target.closest('[data-dev-theme]');
+    if (theme) { state.theme = theme.dataset.devTheme; renderPreserve(); return; }
+    const size = e.target.closest('[data-dev-size]');
+    if (size) { state.sizeIdx = Number(size.dataset.devSize); renderPreserve(); return; }
+    const key = e.target.closest('[data-dev-key]');
+    if (key) {
+      const k = key.dataset.devKey, v = key.dataset.devValue;
+      if (k === 'fault') { state.fault = v; if (v === 'body-fail') { state.player = false; state.playing = false; } }
+      if (k === 'galleryFail') state.galleryFail = v === '1';
+      if (k === 'videoLink') { state.videoLink = v === '1'; if (state.videoLink) { state.player = false; state.playing = false; } }
+      if (k === 'linkMissing') state.linkMissing = v === '1';
+      if (k === 'fault' && contentAvailable(ARTICLES[state.articleId], state.fault)) state.readIds.add(state.articleId);
+      renderPreserve();
+      return;
+    }
+    if (e.target.closest('[data-dev-list]')) { goList(); return; }
+    if (e.target.closest('[data-dev-open-fail]')) {
+      const cur = ARTICLES[state.articleId];
+      if (cur.type === 'link') return;
+      state.screen = 'detail';
+      state.fault = 'body-fail';
+      state.player = false;
+      state.playing = false;
+      renderPhone();
+      const el = phone.querySelector('.reader');
+      if (el) el.scrollTop = 0;
+      renderDevbar();
+      return;
+    }
+    if (e.target.closest('[data-dev-reset-read]')) { state.readIds = new Set(); renderPreserve(); return; }
+  });
+
+  phone.addEventListener('click', (e) => {
+    const ext = e.target.closest('a[data-ext]');
+    if (ext) { e.preventDefault(); toast('在系统浏览器打开链接（演示）'); return; }
+    const row = e.target.closest('[data-open-article]');
+    if (row) {
+      const list = phone.querySelector('.list');
+      state.listScroll = list ? list.scrollTop : 0;
+      openArticle(row.dataset.openArticle);
+      return;
+    }
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    if (action === 'back') { goList(); return; }
+    if (action === 'toggle-star') {
+      state.starred = !state.starred;
+      renderPreserve();
+      toast(state.starred ? '已收藏（演示）' : '已取消收藏（演示）');
+      return;
+    }
+    if (action === 'share') {
+      const a = ARTICLES[state.articleId];
+      const canOpen = !!a.url && !state.linkMissing;
+      toast(canOpen ? '打开系统分享面板：标题 + 原文链接（演示）' : '打开系统分享面板：标题 + 来源（演示）');
+      return;
+    }
+    if (action === 'open-original' || action === 'open-video-original') {
+      if (state.linkMissing || !ARTICLES[state.articleId].url) { toast('原文链接不可用'); return; }
+      toast('在系统浏览器打开原文（演示）');
+      return;
+    }
+    if (action === 'play-video') {
+      state.player = true; state.playing = false;
+      renderPreserve();
+      return;
+    }
+    if (action === 'close-player') {
+      state.player = false; state.playing = false;
+      renderPreserve();
+      return;
+    }
+    if (action === 'toggle-play') {
+      state.playing = !state.playing;
+      renderPreserve();
+      return;
+    }
+    if (action === 'retry-body') {
+      state.fault = ARTICLES[state.articleId].type === 'missing' ? 'empty' : 'none';
+      state.player = false; state.playing = false;
+      if (contentAvailable(ARTICLES[state.articleId], state.fault)) state.readIds.add(state.articleId);
+      renderPreserve();
+      toast('正在重新加载（演示）');
+      return;
+    }
+    if (action === 'retry-image') {
+      state.galleryFail = false;
+      renderPreserve();
+      toast('正在重试图片（演示）');
+      return;
+    }
+    if (action === 'home-menu' || action === 'home-search') { toast('菜单与搜索沿用现有首页样稿，此稿只讨论详情'); return; }
+    if (action === 'tab-home') { toast('当前为列表上下文，用于演示进入与返回'); return; }
+    if (action === 'tab-star' || action === 'tab-settings') { toast('收藏 / 设置页面不在本次详情稿范围'); return; }
+  });
+
+  /* ---------------- initial render + scroll ---------------- */
+  renderPhone();
+  renderDevbar();
+  const initialScroll = q.get('scroll');
+  if (initialScroll) {
+    const apply = () => {
+      const el = phone.querySelector('.reader, .list');
+      if (!el) return;
+      el.scrollTop = initialScroll === 'bottom' ? el.scrollHeight : (Number(initialScroll) || 0);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(apply));
+    setTimeout(apply, 140);
+  }
+})();
+</script>
+</body>
+</html>

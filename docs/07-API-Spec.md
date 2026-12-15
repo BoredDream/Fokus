@@ -37,7 +37,7 @@
 
 下面是三次独立请求的请求体，使用 `Content-Type: application/json`。示例只涉及虚构条目 42。
 
-进入详情后设为已读。
+详情内容成功展示后设为已读；正文加载失败或无正文时不提交，保持原状态（见 [13 详情页设计](13-Detail-Design.md)）。
 
 ```json
 {"entry_ids":[42],"status":"read"}
