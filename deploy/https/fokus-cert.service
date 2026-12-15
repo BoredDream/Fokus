@@ -1,0 +1,10 @@
+[Unit]
+Description=Renew the Fokus IP certificate and verify the Nginx certificate
+Wants=network-online.target
+After=network-online.target docker.service nginx.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/srv/fokus/https/renew.sh
+TimeoutStartSec=15min

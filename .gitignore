@@ -1,0 +1,45 @@
+# Local secrets and environment
+.local/
+deploy/secrets/
+.env
+.env.*
+!.env.example
+*.local
+
+# Keys, credentials and local data dumps
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+id_rsa*
+id_ed25519*
+secrets/
+backups/
+*.dump
+*.sql
+*.bak
+
+# Working artifacts (final reference images live in design/screens/settings/)
+design/prototype/shots/
+tmp/
+*.tmp
+*.log
+
+# Future Android / Rust build output
+target/
+node_modules/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.iml
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

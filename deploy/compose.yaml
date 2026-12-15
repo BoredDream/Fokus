@@ -1,0 +1,104 @@
+name: fokus
+
+services:
+  rsshub:
+    # Official linux/amd64 manifest for this server.
+    image: ghcr.io/diygod/rsshub:chromium-bundled@sha256:6935c7f673e44b25605f22fd2cc62594798c981ddad29eeb05ab09056a7118cf
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1200:1200"
+    environment:
+      NODE_ENV: production
+      TZ: Asia/Shanghai
+      CACHE_TYPE: memory
+      CACHE_EXPIRE: "300"
+      MEMORY_MAX: "256"
+    mem_limit: 1280m
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "http://127.0.0.1:1200/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
+      start_interval: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db:
+    image: postgres:18.7-alpine@sha256:21972f924ebcc8ab732377382b38f1c8e192ec060c4a6e52fe6f593ee9b52272
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: miniflux
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      TZ: Asia/Shanghai
+    secrets:
+      - postgres_password
+      - miniflux_db_password
+    volumes:
+      - miniflux-data:/var/lib/postgresql
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-miniflux.sh:ro
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "miniflux"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+      start_interval: 3s
+    shm_size: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  miniflux:
+    image: miniflux/miniflux:2.3.6@sha256:ae635713c6458777aa75d4f253269acb26075de0267bae024b7f161b2a20300e
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [default, database]
+    environment:
+      DATABASE_URL_FILE: /run/secrets/miniflux_database_url
+      RUN_MIGRATIONS: "1"
+      BASE_URL: "https://203.0.113.10:8443"
+      HTTPS: "1"
+      # RSSHub is on the private Compose network. Keep signups disabled.
+      FETCHER_ALLOW_PRIVATE_NETWORKS: "1"
+      TZ: Asia/Shanghai
+    secrets:
+      - miniflux_database_url
+    healthcheck:
+      test: ["CMD", "/usr/bin/miniflux", "-healthcheck", "auto"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 45s
+      start_interval: 4s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  miniflux-data:
+
+networks:
+  database:
+    internal: true
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
+  miniflux_db_password:
+    file: ./secrets/miniflux_db_password
+  miniflux_database_url:
+    file: ./secrets/miniflux_database_url

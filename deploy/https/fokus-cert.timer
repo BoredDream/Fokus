@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the Fokus HTTPS certificate every eight hours
+
+[Timer]
+OnCalendar=*-*-* 02,10,18:15:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,1598 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=394, initial-scale=1">
+<title>Fokus · 设置设计样稿</title>
+<style>
+  :root {
+    --font: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  body { font-family: var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+  input { font: inherit; color: inherit; }
+  img { display: block; }
+  p { margin: 0; }
+
+  .phone {
+    width: 394px; height: 802px;
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    border-radius: 32px;
+    box-shadow: inset 0 0 0 2px #d9dbdf;
+    background: var(--bg);
+    color: var(--text);
+    --bg: #ffffff;
+    --surface: #f7f9fc;
+    --surface-2: #f2f4f7;
+    --account-bg: linear-gradient(135deg, #f5f8ff 0%, #edf3ff 100%);
+    --account-border: #e3ebfb;
+    --text: #181b21;
+    --text-2: #39414d;
+    --secondary: #646b77;
+    --muted: #858b93;
+    --faint: #a5acb6;
+    --line: #eaecef;
+    --line-soft: #f1f3f6;
+    --accent: #265ce8;
+    --accent-ink: #265ce8;
+    --accent-soft: #e8f0fe;
+    --accent-soft-2: #f2f6ff;
+    --green: #18794e;
+    --green-soft: #e8f7ef;
+    --danger: #d92d20;
+    --danger-soft: #fdecea;
+    --tab-inactive: #646b77;
+    --chevron: #b4bac4;
+    --icon-bg: #f3f5f9;
+    --icon-ink: #5f6978;
+    --track: #f2f4f7;
+    --track-selected: #e6eeff;
+    --switch-off: #d6dbe3;
+    --preview-body: #3b4250;
+    --home-indicator: #181b21;
+    --shadow-soft: 0 8px 24px rgba(24, 27, 33, .06);
+  }
+  .phone[data-theme="dark"] {
+    --bg: #101216;
+    --surface: #171a20;
+    --surface-2: #1d2128;
+    --account-bg: linear-gradient(135deg, #1a2233 0%, #161b28 100%);
+    --account-border: #27324a;
+    --text: #eef0f4;
+    --text-2: #c8ced8;
+    --secondary: #9ba3ae;
+    --muted: #7e8794;
+    --faint: #626b78;
+    --line: #232831;
+    --line-soft: #1c2129;
+    --accent: #5b86ff;
+    --accent-ink: #9db4ff;
+    --accent-soft: #1e2b4a;
+    --accent-soft-2: #161d2c;
+    --green: #4ad295;
+    --green-soft: rgba(34, 160, 107, .16);
+    --danger: #ff7b72;
+    --danger-soft: rgba(217, 45, 32, .16);
+    --tab-inactive: #8d95a1;
+    --chevron: #5a6371;
+    --icon-bg: #1c2129;
+    --icon-ink: #9aa3af;
+    --track: #1a1e25;
+    --track-selected: #22304f;
+    --switch-off: #2b313b;
+    --preview-body: #c3c9d2;
+    --home-indicator: #e8ebf0;
+    --shadow-soft: 0 8px 24px rgba(0, 0, 0, .25);
+  }
+
+  /* ---------- system chrome ---------- */
+  .statusbar {
+    flex: 0 0 44px; height: 44px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 25px 0 27px;
+    color: var(--text);
+  }
+  .statusbar .time { font-size: 15px; font-weight: 700; letter-spacing: .2px; line-height: 1; }
+  .status-icons { display: flex; align-items: center; gap: 5px; }
+  .status-icons svg { display: block; fill: currentColor; }
+
+  .home-bar {
+    position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%);
+    width: 116px; height: 4px; border-radius: 999px;
+    background: var(--home-indicator);
+    z-index: 40; pointer-events: none;
+  }
+
+  .root-head {
+    flex: 0 0 46px; height: 46px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 3px 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .root-head h1 { margin: 0; font-size: 26px; line-height: 34px; font-weight: 700; letter-spacing: -.2px; }
+  .root-head .head-mark { display: flex; align-items: center; height: 34px; }
+
+  .scroll {
+    flex: 1 1 auto; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: 12px 20px 26px;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar { display: none; }
+  .scroll.sub-scroll { padding-bottom: 36px; }
+
+  .tabbar {
+    flex: 0 0 80px; height: 80px;
+    position: relative;
+    border-top: 1px solid var(--line);
+    padding: 8px 30px 0;
+    display: flex; justify-content: space-between;
+  }
+  .tab {
+    width: 82px; height: 58px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 3px; color: var(--tab-inactive);
+  }
+  .tab svg { width: 23px; height: 23px; display: block; }
+  .tab span { font-size: 11.5px; font-weight: 600; line-height: 16px; letter-spacing: .1px; }
+  .tab.is-active { color: var(--accent); }
+
+  /* ---------- sub page header ---------- */
+  .sub-head {
+    flex: 0 0 48px; height: 48px;
+    display: flex; align-items: center;
+    padding: 0 12px 0 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sub-head h1 { margin: 0; font-size: 17.5px; font-weight: 600; line-height: 24px; letter-spacing: -.1px; }
+  .back-btn {
+    width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+    border-radius: 12px; color: var(--text);
+  }
+  .back-btn svg { width: 21px; height: 21px; }
+  .back-btn:active { background: var(--surface-2); }
+  .head-action {
+    margin-left: auto; width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px; color: var(--accent);
+  }
+  .head-action svg { width: 22px; height: 22px; }
+  .head-action:active { background: var(--accent-soft); }
+
+  /* ---------- icons ---------- */
+  .ico { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .ico svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .ico.tile { width: 32px; height: 32px; border-radius: 10px; background: var(--icon-bg); color: var(--icon-ink); }
+  .ico.tile svg { width: 17px; height: 17px; }
+  .chev { width: 16px; height: 16px; color: var(--chevron); flex: none; }
+  .chev svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- root ---------- */
+  .account-card {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 12px 14px;
+    border-radius: 18px;
+    background: var(--account-bg);
+    border: 1px solid var(--account-border);
+  }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(140deg, #4a7bff 0%, #265ce8 58%, #1d4ed8 100%);
+    color: #fff; font-size: 18px; font-weight: 700; flex: none;
+    box-shadow: 0 4px 10px rgba(38, 92, 232, .22);
+  }
+  .account-copy { flex: 1 1 auto; min-width: 0; display: block; }
+  .account-top { display: flex; align-items: center; gap: 8px; }
+  .account-name { font-size: 15.5px; font-weight: 600; line-height: 22px; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 20px; padding: 0 7px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green);
+    font-size: 10.5px; font-weight: 600; letter-spacing: .1px;
+    white-space: nowrap;
+  }
+  .status-pill i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; display: block; }
+  .account-host { margin-top: 1px; font-size: 12px; color: var(--secondary); line-height: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 19px 2px 7px;
+    min-height: 18px;
+  }
+  .section-head .label { font-size: 12.5px; font-weight: 500; color: var(--muted); letter-spacing: .25px; line-height: 18px; }
+  .text-action { font-size: 12.5px; font-weight: 500; color: var(--accent); line-height: 18px; padding: 2px 0 2px 8px; }
+  .text-action:active { opacity: .65; }
+
+  .appearance { padding: 0 2px; }
+  .control-row {
+    min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .control-row + .control-row { border-top: 1px solid var(--line-soft); }
+  .control-label { font-size: 14.5px; font-weight: 500; color: var(--text); letter-spacing: .05px; }
+
+  .segmented {
+    display: inline-flex; align-items: center; gap: 2px;
+    padding: 3px; border-radius: 12px; background: var(--track);
+  }
+  .seg {
+    height: 32px; padding: 0 11px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 500; color: var(--secondary);
+    white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
+    transition: background .15s ease, color .15s ease;
+  }
+  .seg.is-active { background: var(--track-selected); color: var(--accent-ink); font-weight: 600; }
+  .segmented.wide { display: flex; width: 100%; }
+  .segmented.wide .seg { flex: 1 1 0; height: 36px; }
+
+  .stepper { display: inline-flex; align-items: center; gap: 6px; }
+  .step-btn {
+    width: 38px; height: 32px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface-2); color: var(--text-2);
+    font-size: 12.5px; font-weight: 600; letter-spacing: .1px;
+    transition: background .15s ease, color .15s ease;
+  }
+  .step-btn:active { background: var(--accent-soft); color: var(--accent-ink); }
+  .step-btn:disabled { opacity: .36; pointer-events: none; }
+  .step-value { width: 42px; text-align: center; font-size: 13px; font-weight: 600; color: var(--text); }
+
+  .preview {
+    margin-top: 11px; padding: 12px 14px 13px;
+    border-radius: 16px; background: var(--surface);
+    border: 1px solid var(--line-soft);
+  }
+  .preview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .preview-head .tag { font-size: 10.5px; font-weight: 500; color: var(--muted); letter-spacing: .5px; }
+  .preview-head .hint { font-size: 10.5px; color: var(--faint); }
+  .preview-row { display: flex; align-items: flex-start; gap: 12px; }
+  .preview-copy { flex: 1 1 auto; min-width: 0; }
+  .preview-title {
+    font-size: var(--list-size, 17px); line-height: 1.46; font-weight: 600; color: var(--text);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .preview-meta { margin-top: 5px; font-size: 11.5px; line-height: 16px; color: var(--secondary); }
+  .preview-thumb { width: 76px; height: 51px; border-radius: 9px; object-fit: cover; flex: none; }
+  .preview-divider { height: 1px; background: var(--line); margin: 11px 0 10px; }
+  .preview-body {
+    font-size: var(--read-size, 18px); line-height: 1.72; color: var(--preview-body); letter-spacing: .05px;
+  }
+
+  .group { display: flex; flex-direction: column; }
+  .link-row {
+    display: flex; align-items: center; gap: 11px;
+    width: 100%; min-height: 54px; padding: 9px 0;
+  }
+  .link-row + .link-row, .group > .link-row + .switch-row, .group > .switch-row + .link-row,
+  .group > .link-row + .choice-block, .group > .choice-block + .link-row,
+  .group > .switch-row + .switch-row, .group > .link-row + .stat-row,
+  .group > .stat-row + .choice-block, .group > .choice-block + .switch-row,
+  .group > .stat-row + .link-row, .group > .switch-row + .choice-block {
+    border-top: 1px solid var(--line-soft);
+  }
+  .link-row:active { background: var(--surface-2); }
+  .link-row .row-title { font-size: 15px; font-weight: 500; line-height: 21px; color: var(--text); letter-spacing: .05px; }
+  .row-tail { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; flex: none; }
+  .row-value { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .link-row.danger .row-title { color: var(--danger); }
+  .link-row.danger .ico.tile { color: var(--danger); background: var(--danger-soft); }
+  .link-row.plain { padding-left: 2px; padding-right: 2px; }
+
+  .footmark { margin: 26px 0 4px; text-align: center; font-size: 11px; color: var(--faint); letter-spacing: .3px; }
+
+  /* ---------- sub page pieces ---------- */
+  .page-desc { font-size: 12.5px; line-height: 1.75; color: var(--secondary); padding: 2px 2px 2px; }
+  .hint { font-size: 11.5px; line-height: 1.65; color: var(--muted); }
+  .note-card {
+    margin-top: 18px; padding: 12px 13px;
+    display: flex; gap: 9px; align-items: flex-start;
+    border-radius: 14px; background: var(--surface); border: 1px solid var(--line-soft);
+    font-size: 11.5px; line-height: 1.7; color: var(--secondary);
+  }
+  .note-card .ico { margin-top: 1px; color: var(--muted); }
+  .note-card .ico svg { width: 15px; height: 15px; }
+  .note-card strong { font-weight: 600; color: var(--text-2); }
+
+  .switch {
+    width: 46px; height: 27px; border-radius: 999px; background: var(--switch-off);
+    position: relative; flex: none; transition: background .18s ease;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 21px; height: 21px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px rgba(24, 27, 33, .22);
+    transition: transform .18s ease;
+  }
+  .switch.is-on { background: var(--accent); }
+  .switch.is-on::after { transform: translateX(19px); }
+
+  .switch-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; min-height: 58px; }
+  .switch-row .row-main { flex: 1 1 auto; min-width: 0; display: block; }
+  .switch-row .row-title { font-size: 15px; font-weight: 500; line-height: 21px; }
+  .row-desc { margin-top: 2px; font-size: 11.5px; line-height: 1.6; color: var(--muted); display: block; }
+  .choice-block { padding: 12px 0 13px; }
+  .choice-block .row-title { font-size: 15px; font-weight: 500; line-height: 21px; margin-bottom: 8px; }
+  .choice-block .hint { margin-top: 7px; }
+
+  .option-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; min-height: 48px; padding: 8px 2px; font-size: 14.5px; color: var(--text);
+  }
+  .option-row + .option-row { border-top: 1px solid var(--line-soft); }
+  .option-row:active { background: var(--surface-2); }
+  .radio {
+    width: 20px; height: 20px; border-radius: 50%; border: 1.7px solid var(--chevron);
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    color: #fff;
+  }
+  .radio svg { width: 12px; height: 12px; opacity: 0; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .option-row.is-active .radio { background: var(--accent); border-color: var(--accent); }
+  .option-row.is-active .radio svg { opacity: 1; }
+
+  .preset-row {
+    display: flex; align-items: center; gap: 11px;
+    width: 100%; min-height: 56px; padding: 8px 2px;
+  }
+  .preset-row + .preset-row { border-top: 1px solid var(--line-soft); }
+  .preset-row:active { background: var(--surface-2); }
+  .preset-row.is-added { opacity: .55; pointer-events: none; }
+  .preset-row.is-selected .radio { background: var(--accent); border-color: var(--accent); }
+  .preset-row.is-selected .radio svg { opacity: 1; }
+  .preset-row .row-main { flex: 1 1 auto; min-width: 0; display: block; }
+  .preset-row .row-title { font-size: 15px; font-weight: 500; line-height: 21px; display: block; }
+  .preset-row .row-desc { margin-top: 1px; }
+  .preset-badge {
+    width: 32px; height: 32px; border-radius: 10px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface-2); color: var(--secondary);
+    font-size: 11.5px; font-weight: 700; letter-spacing: .2px;
+  }
+  .preset-badge img { width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+  .preset-badge.is-accent { background: var(--accent-soft); color: var(--accent-ink); }
+  .preset-badge svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .added-tag {
+    font-size: 11px; font-weight: 500; color: var(--muted);
+    padding: 3px 8px; border-radius: 999px; background: var(--surface-2);
+  }
+
+  .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; min-height: 58px; }
+  .stat-row .row-title { font-size: 15px; font-weight: 500; line-height: 21px; }
+  .stat-row .row-main { flex: 1 1 auto; min-width: 0; display: block; }
+  .stat-value { font-size: 16px; font-weight: 600; color: var(--text); white-space: nowrap; letter-spacing: .1px; }
+
+  .btn-primary {
+    width: 100%; height: 46px; border-radius: 14px; margin-top: 20px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent); color: #fff; font-size: 14.5px; font-weight: 600;
+    box-shadow: 0 6px 16px rgba(38, 92, 232, .22);
+  }
+  .btn-primary:active { transform: translateY(1px); opacity: .92; }
+  .btn-secondary {
+    width: 100%; height: 44px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    background: var(--accent-soft); color: var(--accent-ink); font-size: 14px; font-weight: 600;
+  }
+  .btn-secondary svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-secondary:active { opacity: .8; }
+
+  .field { display: flex; flex-direction: column; gap: 7px; padding: 12px 0; }
+  .field label { font-size: 12.5px; font-weight: 500; color: var(--secondary); }
+  .field input {
+    height: 44px; width: 100%; border-radius: 12px; padding: 0 12px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 14px;
+    outline: none;
+  }
+  .field input::placeholder { color: var(--faint); }
+  .field input:focus { border-color: var(--accent); }
+  .field textarea {
+    width: 100%; border-radius: 12px; padding: 9px 12px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    font-size: 14px; line-height: 1.6; outline: none; resize: none;
+  }
+  .field textarea::placeholder { color: var(--faint); }
+  .field textarea:focus { border-color: var(--accent); }
+  .mail-to {
+    display: flex; align-items: center; gap: 7px;
+    margin: 10px 0 2px; padding: 9px 11px;
+    border-radius: 11px; background: var(--surface); border: 1px solid var(--line-soft);
+    font-size: 12px; color: var(--secondary); word-break: break-all;
+  }
+  .mail-to svg { width: 15px; height: 15px; flex: none; stroke: var(--muted); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .mail-to strong { color: var(--text-2); font-weight: 600; }
+  .legal-block code {
+    font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    font-size: 11px; padding: 1px 4px; border-radius: 4px;
+    background: var(--surface-2); color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  /* ---------- account page ---------- */
+  .account-hero {
+    display: flex; gap: 13px; align-items: flex-start;
+    padding: 15px 14px; border-radius: 18px;
+    background: var(--account-bg); border: 1px solid var(--account-border);
+  }
+  .avatar.lg { width: 50px; height: 50px; font-size: 20px; }
+  .hero-copy { min-width: 0; flex: 1 1 auto; display: block; }
+  .hero-name { font-size: 17px; font-weight: 600; line-height: 24px; display: flex; align-items: center; gap: 8px; }
+  .hero-host { font-size: 12px; color: var(--secondary); line-height: 18px; margin-top: 1px; word-break: break-all; display: block; }
+  .hero-meta { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 11px; color: var(--muted); }
+
+  /* ---------- feeds ---------- */
+  .feed-group + .feed-group { margin-top: 20px; }
+  .feed-group-label { font-size: 12.5px; font-weight: 500; color: var(--muted); letter-spacing: .25px; margin: 0 2px 5px; }
+  .feed-row {
+    display: flex; align-items: center; gap: 11px;
+    width: 100%; min-height: 52px; padding: 8px 0;
+  }
+  .feed-row + .feed-row { border-top: 1px solid var(--line-soft); }
+  .feed-row:active { background: var(--surface-2); }
+  .feed-ico { width: 22px; height: 22px; border-radius: 7px; flex: none; object-fit: cover; }
+  .feed-name { font-size: 15.5px; font-weight: 500; color: var(--text); line-height: 22px; }
+  .feed-count { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+  .feed-row .chev { margin-left: 3px; }
+
+  .feed-hero { display: flex; align-items: center; gap: 12px; padding: 6px 2px 2px; }
+  .feed-hero .feed-ico { width: 34px; height: 34px; border-radius: 10px; }
+  .feed-hero .name { font-size: 18px; font-weight: 600; line-height: 25px; }
+  .feed-hero .host { font-size: 12px; color: var(--muted); line-height: 17px; margin-top: 1px; }
+
+  /* ---------- about ---------- */
+  .about-hero { display: flex; flex-direction: column; align-items: center; padding: 26px 0 20px; }
+  .wordmark { font-size: 36px; font-weight: 800; letter-spacing: -1px; line-height: 1.2; color: var(--text); }
+  .wordmark .dot { color: var(--accent); }
+  .about-tagline { margin-top: 7px; font-size: 12.5px; color: var(--muted); letter-spacing: .4px; }
+  .version-pill {
+    margin-top: 12px; padding: 4px 11px; border-radius: 999px;
+    background: var(--surface-2); color: var(--secondary); font-size: 11px; font-weight: 500;
+  }
+  .about-foot { margin-top: 20px; text-align: center; font-size: 11px; line-height: 1.7; color: var(--faint); }
+  .legal-block { padding: 13px 0 14px; }
+  .legal-block + .legal-block { border-top: 1px solid var(--line-soft); }
+  .legal-block h3 { margin: 0 0 5px; font-size: 14px; font-weight: 600; }
+  .legal-block p { font-size: 12px; line-height: 1.75; color: var(--secondary); }
+
+  /* ---------- overlays ---------- */
+  .scrim {
+    position: absolute; inset: 0; background: rgba(16, 18, 22, .42);
+    z-index: 60; display: flex; align-items: flex-end;
+    opacity: 0; pointer-events: none; transition: opacity .18s ease;
+  }
+  .scrim.is-open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    width: 100%; background: var(--bg); border-radius: 24px 24px 0 0;
+    padding: 10px 20px 34px; box-shadow: 0 -18px 44px rgba(0, 0, 0, .18);
+    transform: translateY(12px); transition: transform .18s ease;
+  }
+  .scrim.is-open .sheet { transform: translateY(0); }
+  .sheet-grip { width: 36px; height: 4px; border-radius: 999px; background: var(--chevron); margin: 0 auto 14px; opacity: .7; }
+  .sheet h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; line-height: 25px; }
+  .sheet p { font-size: 12.5px; line-height: 1.7; color: var(--secondary); }
+  .sheet-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .sheet-actions button { flex: 1 1 0; height: 44px; border-radius: 13px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .btn-ghost { background: var(--surface-2); color: var(--text-2); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-soft { background: var(--accent-soft); color: var(--accent-ink); }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 8px);
+    z-index: 80; padding: 9px 15px; border-radius: 999px;
+    background: rgba(24, 27, 33, .88); color: #fff; font-size: 12px; font-weight: 500;
+    white-space: nowrap; opacity: 0; pointer-events: none; transition: all .2s ease;
+  }
+  .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+  .phone[data-theme="dark"] .toast { background: rgba(238, 240, 244, .94); color: #181b21; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone" data-theme="light"></div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+
+  /* ---------------- icons ---------------- */
+  const I = {
+    chev: '<svg viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+    book: '<svg viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>',
+    bell: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+    rss: '<svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1" fill="currentColor" stroke="none"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/></svg>',
+    transfer: '<svg viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>',
+    info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+    doc: '<svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+    message: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+    folder: '<svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+    logout: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+    homeFill: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.7c.37 0 .73.12 1.03.35l8 6.63c.6.5.95 1.24.95 2.02V20a2 2 0 0 1-2 2h-5.2v-6.4H9.22V22H4a2 2 0 0 1-2-2v-8.3c0-.78.35-1.52.95-2.02l8-6.63c.3-.23.66-.35 1.05-.35Z"/></svg>',
+    bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+  };
+  const ico = (name, cls = '') => `<span class="ico ${cls}">${I[name] || ''}</span>`;
+  const chev = `<span class="chev">${I.chev}</span>`;
+
+  const statusbar = `
+    <div class="statusbar">
+      <span class="time">9:41</span>
+      <span class="status-icons">
+        <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 10.8a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6Zm-3.6-3.4a5.3 5.3 0 0 1 7.2 0l1.2-1.3a7 7 0 0 0-9.6 0l1.2 1.3Zm-2.6-2.8a9 9 0 0 1 12.4 0l1.2-1.3a10.7 10.7 0 0 0-14.8 0l1.2 1.3Z"/></svg>
+        <svg width="26" height="13" viewBox="0 0 26 13"><rect x=".8" y="1.4" width="21" height="10.2" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.6" y="3.2" width="17.4" height="6.6" rx="1.8"/><path d="M23.6 4.6v3.8c1.1-.3 1.6-.9 1.6-1.9s-.5-1.6-1.6-1.9Z" opacity=".5"/></svg>
+      </span>
+    </div>`;
+
+  const tabbar = (active) => `
+    <nav class="tabbar" aria-label="主导航">
+      <button class="tab ${active === 'home' ? 'is-active' : ''}" data-nav="home">
+        ${active === 'home' ? I.homeFill : I.homeFill.replace('fill="currentColor"', 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"')}
+        <span>首页</span>
+      </button>
+      <button class="tab ${active === 'stars' ? 'is-active' : ''}" data-nav="stars">
+        ${I.bookmark}
+        <span>收藏</span>
+      </button>
+      <button class="tab ${active === 'settings' ? 'is-active' : ''}" data-nav="settings">
+        ${I.gear}
+        <span>设置</span>
+      </button>
+    </nav>
+    <div class="home-bar"></div>`;
+
+  /* ---------------- state ---------------- */
+  const LIST_SIZES = [15, 17, 19, 21];
+  const READ_SIZES = [16, 18, 20, 22];
+  const SIZE_LABELS = ['小', '标准', '大', '特大'];
+  const state = {
+    screen: q.get('screen') || 'settings',
+    themeChoice: q.get('choice') || 'system',
+    sysDark: q.get('sys') === 'dark',
+    theme: q.get('theme') || 'light',
+    listIdx: Math.min(3, Math.max(0, Number(q.get('list') ?? 1))),
+    readIdx: Math.min(3, Math.max(0, Number(q.get('read') ?? 1))),
+    notifOn: (q.get('notif') ?? 'off') === 'on',
+    quietOn: (q.get('quiet') ?? 'off') === 'on',
+    notifications: { mode: 'digest', scope: 'all', feeds: ['sspai', 'guokr'] },
+    reading: { open: 'inapp', remember: true },
+    sync: { auto: true, freq: 30, wifiOnly: false },
+    offline: { enabled: true, limit: '500 MB' },
+    newFeed: { category: '科技与生活' },
+    addMode: q.get('addmode') || 'rss',
+    addPreset: q.get('preset') || 'ithome',
+    addRoute: q.get('route') || '',
+    feed: null,
+    overlay: q.get('overlay') || '',
+  };
+  const FEEDS = [
+    { id: 'sspai', name: '少数派', icon: 'assets/feed-sspai.png', host: 'sspai.com', category: '科技与生活', count: 2 },
+    { id: 'ifanr', name: '爱范儿', icon: 'assets/feed-ifanr.png', host: 'ifanr.com', category: '科技与生活', count: 0 },
+    { id: 'guokr', name: '果壳', icon: 'assets/feed-guokr.png', host: 'guokr.com', category: '科技与生活', count: 2 },
+    { id: 'bilibili', name: '哔哩哔哩', icon: 'assets/feed-bilibili.png', host: 'bilibili.com', category: '影像', count: 1 },
+    { id: 'tuchong', name: '图虫', icon: 'assets/feed-tuchong.png', host: 'tuchong.com', category: '影像', count: 1 },
+    { id: 'juejin', name: '稀土掘金', icon: 'assets/feed-juejin.png', host: 'juejin.cn', category: '开发', count: 1 },
+    { id: 'hellogithub', name: 'HelloGitHub', icon: 'assets/feed-hellogithub.png', host: 'hellogithub.com', category: '开发', count: 1 },
+  ];
+  // Public placeholder; the real recipient is supplied by local build config and is not committed.
+  const FEEDBACK_EMAIL = 'feedback@example.com';
+  const RSSHUB_PRESETS = [
+    { id: 'sspai', name: '少数派', desc: '科技与生活 · /sspai/index', route: '/sspai/index', icon: 'assets/feed-sspai.png', added: true },
+    { id: 'ithome', name: 'IT之家', desc: '科技资讯 · /ithome/it', route: '/ithome/it', badge: 'IT', added: false },
+    { id: 'kr36', name: '36 氪快讯', desc: '商业科技快讯 · /36kr/newsflashes', route: '/36kr/newsflashes', badge: '36', added: false },
+  ];
+  state.feed = FEEDS.find((f) => f.id === q.get('feed')) || FEEDS[0];
+  const freqLabel = () => state.sync.freq === 60 ? '每 1 小时' : state.sync.freq === 180 ? '每 3 小时' : `每 ${state.sync.freq} 分钟`;
+  if (state.themeChoice === 'system') state.theme = state.sysDark ? 'dark' : (q.get('theme') || 'light');
+  if (state.themeChoice === 'light') state.theme = 'light';
+  if (state.themeChoice === 'dark') state.theme = 'dark';
+
+  /* ---------------- screens ---------------- */
+  const screens = {};
+
+  screens.settings = {
+    root: true,
+    tabbar: true,
+    render() {
+      const listLabel = SIZE_LABELS[state.listIdx];
+      const readLabel = SIZE_LABELS[state.readIdx];
+      const previewStyle = `--list-size:${LIST_SIZES[state.listIdx]}px;--read-size:${READ_SIZES[state.readIdx]}px`;
+      return `
+      <main class="scroll" id="scroll">
+        <button class="account-card" data-nav="account">
+          <span class="avatar">A</span>
+          <span class="account-copy">
+            <span class="account-top">
+              <span class="account-name">admin</span>
+              <span class="status-pill"><i></i>已连接</span>
+            </span>
+            <span class="account-host">fokus.example.com</span>
+          </span>
+          ${chev}
+        </button>
+
+        <div class="section-head">
+          <span class="label">外观</span>
+          <button class="text-action" data-action="reset-appearance">恢复默认</button>
+        </div>
+        <div class="appearance">
+          <div class="control-row">
+            <span class="control-label">主题</span>
+            <div class="segmented" role="group" aria-label="主题">
+              <button class="seg ${state.themeChoice === 'system' ? 'is-active' : ''}" data-action="theme" data-choice="system">跟随系统</button>
+              <button class="seg ${state.themeChoice === 'light' ? 'is-active' : ''}" data-action="theme" data-choice="light">浅色</button>
+              <button class="seg ${state.themeChoice === 'dark' ? 'is-active' : ''}" data-action="theme" data-choice="dark">深色</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">列表字号</span>
+            <div class="stepper">
+              <button class="step-btn" data-action="size" data-kind="list" data-dir="-1" ${state.listIdx === 0 ? 'disabled' : ''} aria-label="减小列表字号">A−</button>
+              <span class="step-value">${listLabel}</span>
+              <button class="step-btn" data-action="size" data-kind="list" data-dir="1" ${state.listIdx === 3 ? 'disabled' : ''} aria-label="增大列表字号">A+</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">阅读字号</span>
+            <div class="stepper">
+              <button class="step-btn" data-action="size" data-kind="read" data-dir="-1" ${state.readIdx === 0 ? 'disabled' : ''} aria-label="减小阅读字号">A−</button>
+              <span class="step-value">${readLabel}</span>
+              <button class="step-btn" data-action="size" data-kind="read" data-dir="1" ${state.readIdx === 3 ? 'disabled' : ''} aria-label="增大阅读字号">A+</button>
+            </div>
+          </div>
+          <div class="preview" style="${previewStyle}">
+            <div class="preview-head">
+              <span class="tag">实时预览</span>
+              <span class="hint">随上方设置变化</span>
+            </div>
+            <div class="preview-row">
+              <div class="preview-copy">
+                <div class="preview-title">从江之岛到镰仓，坐一趟海边电车</div>
+                <div class="preview-meta">哔哩哔哩 · 岛屿漫游 · 26 分钟前</div>
+              </div>
+              <img class="preview-thumb" src="assets/thumb-train.png" alt="">
+            </div>
+            <div class="preview-divider"></div>
+            <p class="preview-body">海风灌进车窗，江之岛在午后很轻。</p>
+          </div>
+        </div>
+
+        <div class="section-head"><span class="label">阅读与通知</span></div>
+        <div class="group">
+          <button class="link-row" data-nav="reading">
+            ${ico('book', 'tile')}
+            <span class="row-title">阅读偏好</span>
+            <span class="row-tail"><span class="row-value">${state.reading.open === 'inapp' ? '应用内阅读' : '系统浏览器'}</span>${chev}</span>
+          </button>
+          <button class="link-row" data-nav="notifications">
+            ${ico('bell', 'tile')}
+            <span class="row-title">新文章通知</span>
+            <span class="row-tail"><span class="row-value">${state.notifOn ? '已开启' : '已关闭'}</span>${chev}</span>
+          </button>
+        </div>
+
+        <div class="section-head"><span class="label">订阅与数据</span></div>
+        <div class="group">
+          <button class="link-row" data-nav="feeds">
+            ${ico('rss', 'tile')}
+            <span class="row-title">订阅源管理</span>
+            <span class="row-tail"><span class="row-value">8 个订阅源</span>${chev}</span>
+          </button>
+          <button class="link-row" data-nav="sync">
+            ${ico('refresh', 'tile')}
+            <span class="row-title">同步与刷新</span>
+            <span class="row-tail"><span class="row-value">${state.sync.auto ? freqLabel() : '仅手动'}</span>${chev}</span>
+          </button>
+          <button class="link-row" data-nav="offline">
+            ${ico('cloud', 'tile')}
+            <span class="row-title">离线与缓存</span>
+            <span class="row-tail"><span class="row-value">18.4 MB</span>${chev}</span>
+          </button>
+          <button class="link-row" data-nav="backup">
+            ${ico('transfer', 'tile')}
+            <span class="row-title">导入与导出</span>
+            <span class="row-tail"><span class="row-value">OPML</span>${chev}</span>
+          </button>
+        </div>
+
+        <div class="section-head"><span class="label">关于</span></div>
+        <div class="group">
+          <button class="link-row" data-nav="about">
+            ${ico('info', 'tile')}
+            <span class="row-title">关于 Fokus</span>
+            <span class="row-tail"><span class="row-value">0.1.0</span>${chev}</span>
+          </button>
+        </div>
+        <div class="footmark">Fokus · 保持专注地阅读</div>
+      </main>`;
+    },
+  };
+
+  screens.account = {
+    title: '账号与连接',
+    parent: 'settings',
+    render() {
+      return `
+      <main class="scroll">
+        <div class="account-hero">
+          <span class="avatar lg">A</span>
+          <span class="hero-copy">
+            <span class="hero-name">admin <span class="status-pill"><i></i>已连接</span></span>
+            <span class="hero-host">https://fokus.example.com:8443</span>
+            <span class="hero-meta">上次同步 · 2 分钟前</span>
+          </span>
+        </div>
+        <div class="section-head"><span class="label">连接</span></div>
+        <div class="group">
+          <button class="link-row" data-action="check-connection">
+            ${ico('globe', 'tile')}
+            <span class="row-title">检查连接</span>
+            <span class="row-tail"><span class="row-value" style="color:var(--green)">正常</span>${chev}</span>
+          </button>
+        </div>
+        <div class="section-head"><span class="label">凭据</span></div>
+        <div class="group">
+          <button class="link-row" data-overlay-open="token">
+            ${ico('shield', 'tile')}
+            <span class="row-title">更换 API 令牌</span>
+            <span class="row-tail"><span class="row-value">已配置</span>${chev}</span>
+          </button>
+        </div>
+        <div class="note-card">
+          ${ico('shield')}
+          <span><strong>令牌只保存在这台手机上。</strong>Fokus 只把它发送给上面这个 Miniflux 地址；网页版仍使用账号密码登录，两者互不替代。</span>
+        </div>
+        <div class="section-head"><span class="label">账号</span></div>
+        <div class="group">
+          <button class="link-row danger" data-overlay-open="logout">
+            ${ico('logout', 'tile')}
+            <span class="row-title">退出登录</span>
+            <span class="row-tail">${chev}</span>
+          </button>
+        </div>
+        <p class="hint" style="margin-top:10px;padding:0 2px">退出后会清除本机的令牌与缓存。Miniflux 上的订阅、已读和收藏不受影响。</p>
+      </main>`;
+    },
+  };
+
+  screens.reading = {
+    title: '阅读偏好',
+    parent: 'settings',
+    render() {
+      const inApp = state.reading.open === 'inapp';
+      return `
+      <main class="scroll">
+        <div class="section-head" style="margin-top:2px"><span class="label">打开方式</span></div>
+        <div class="group">
+          <div class="choice-block">
+            <div class="row-title">打开文章</div>
+            <div class="segmented wide" role="group" aria-label="打开文章">
+              <button class="seg ${inApp ? 'is-active' : ''}" data-action="reading-open" data-value="inapp">应用内阅读</button>
+              <button class="seg ${!inApp ? 'is-active' : ''}" data-action="reading-open" data-value="browser">系统浏览器</button>
+            </div>
+            <p class="hint">${inApp ? '在 Fokus 详情页阅读全文，保留来源、配图与阅读字号。' : '把原文交给系统默认浏览器打开。'}点开文章即标记已读，两种方式相同。</p>
+          </div>
+        </div>
+        <div class="section-head"><span class="label">阅读位置</span></div>
+        <div class="group">
+          <div class="switch-row">
+            <span class="row-main">
+              <span class="row-title">记住阅读位置</span>
+              <span class="row-desc">回到首页或重新打开应用时，停在上次看到的那篇文章。</span>
+            </span>
+            <button class="switch ${state.reading.remember ? 'is-on' : ''}" data-action="toggle" data-key="remember" role="switch" aria-checked="${state.reading.remember}"></button>
+          </div>
+        </div>
+        <div class="note-card">
+          ${ico('info')}
+          <span><strong>已经固定的规则：</strong>点开文章即标记已读，只滚动列表不会改变状态；返回列表后，读过的文章以更轻的样式留在原位。</span>
+        </div>
+      </main>`;
+    },
+  };
+
+  screens.notifications = {
+    title: '新文章通知',
+    parent: 'settings',
+    render() {
+      return `
+      <main class="scroll">
+        <div class="group" style="margin-top:2px">
+          <div class="switch-row" style="padding-top:11px">
+            <span class="row-main">
+              <span class="row-title">新文章通知</span>
+              <span class="row-desc">Fokus 在后台从 Miniflux 同步新文章时提醒你。</span>
+            </span>
+            <button class="switch ${state.notifOn ? 'is-on' : ''}" data-action="toggle" data-key="notif" role="switch" aria-checked="${state.notifOn}"></button>
+          </div>
+        </div>
+        ${state.notifOn ? `
+        <div class="section-head"><span class="label">提醒方式</span></div>
+        <div class="group">
+          <div class="choice-block">
+            <div class="segmented wide" role="group" aria-label="提醒方式">
+              <button class="seg ${state.notifications.mode === 'digest' ? 'is-active' : ''}" data-action="notif-mode" data-value="digest">汇总提醒</button>
+              <button class="seg ${state.notifications.mode === 'per' ? 'is-active' : ''}" data-action="notif-mode" data-value="per">每篇提醒</button>
+            </div>
+            <p class="hint">${state.notifications.mode === 'digest' ? '每次同步发现新文章时，合并成一条通知，避免连续打扰。' : '每篇新文章单独发一条通知，适合订阅源很少的时候。'}</p>
+          </div>
+          <button class="link-row" data-nav="notify-scope">
+            ${ico('rss', 'tile')}
+            <span class="row-title">通知范围</span>
+            <span class="row-tail"><span class="row-value">${state.notifications.scope === 'all' ? '全部订阅源' : `指定 ${state.notifications.feeds.length} 个订阅源`}</span>${chev}</span>
+          </button>
+          <div class="switch-row">
+            <span class="row-main">
+              <span class="row-title">免打扰时段</span>
+              <span class="row-desc">22:00 – 08:00 之间不发送通知。</span>
+            </span>
+            <button class="switch ${state.quietOn ? 'is-on' : ''}" data-action="toggle" data-key="quiet" role="switch" aria-checked="${state.quietOn}"></button>
+          </div>
+        </div>
+        <div class="section-head"><span class="label">系统权限</span></div>
+        <div class="group">
+          <button class="link-row" data-action="open-notification-settings">
+            ${ico('bell', 'tile')}
+            <span class="row-title">系统通知</span>
+            <span class="row-tail"><span class="row-value" style="color:var(--green)">已允许</span>${chev}</span>
+          </button>
+        </div>
+        <p class="hint" style="margin-top:14px;padding:0 2px">通知会使用「同步与刷新」里的后台频率；如果关闭自动同步，只有打开应用时才会检查新文章。</p>
+        ` : `
+        <div class="note-card">
+          ${ico('bell')}
+          <span>开启后可以继续设置<strong>提醒方式、通知范围和免打扰时段</strong>。默认关闭，避免新文章一下涌进通知栏。</span>
+        </div>
+        <div class="section-head"><span class="label">系统权限</span></div>
+        <div class="group">
+          <button class="link-row" data-action="open-notification-settings">
+            ${ico('bell', 'tile')}
+            <span class="row-title">系统通知</span>
+            <span class="row-tail"><span class="row-value" style="color:var(--green)">已允许</span>${chev}</span>
+          </button>
+        </div>
+        `}
+      </main>`;
+    },
+  };
+
+  screens['notify-scope'] = {
+    title: '通知范围',
+    parent: 'notifications',
+    render() {
+      const selected = state.notifications.scope === 'selected';
+      return `
+      <main class="scroll">
+        <div class="group" style="margin-top:2px">
+          <button class="option-row ${!selected ? 'is-active' : ''}" data-action="scope" data-value="all">
+            <span>全部订阅源</span><span class="radio">${I.check}</span>
+          </button>
+          <button class="option-row ${selected ? 'is-active' : ''}" data-action="scope" data-value="selected">
+            <span>指定订阅源</span><span class="radio">${I.check}</span>
+          </button>
+        </div>
+        ${selected ? `
+        <div class="section-head"><span class="label">选择订阅源</span></div>
+        <div class="group">
+          ${FEEDS.map((f) => `
+            <div class="switch-row" style="min-height:52px;padding:8px 0">
+              <img class="feed-ico" src="${f.icon}" alt="">
+              <span class="row-main"><span class="row-title" style="font-size:14.5px">${f.name}</span></span>
+              <button class="switch ${state.notifications.feeds.includes(f.id) ? 'is-on' : ''}" data-action="notif-feed" data-feed="${f.id}" role="switch" aria-checked="${state.notifications.feeds.includes(f.id)}"></button>
+            </div>`).join('')}
+        </div>
+        <p class="hint" style="margin-top:12px">只有选中的订阅源有新文章时才会提醒。</p>
+        ` : `
+        <p class="hint" style="margin-top:14px">全部订阅源中有新文章时都会提醒；如果只想被少数来源打扰，可以改为指定订阅源。</p>
+        `}
+      </main>`;
+    },
+  };
+
+  screens.sync = {
+    title: '同步与刷新',
+    parent: 'settings',
+    render() {
+      const freqs = [[15, '每 15 分钟'], [30, '每 30 分钟'], [60, '每 1 小时'], [180, '每 3 小时']];
+      return `
+      <main class="scroll">
+        <div class="group" style="margin-top:2px">
+          <div class="switch-row" style="padding-top:11px">
+            <span class="row-main">
+              <span class="row-title">自动同步</span>
+              <span class="row-desc">打开应用、回到前台或到达设定频率时，从 Miniflux 同步新条目。</span>
+            </span>
+            <button class="switch ${state.sync.auto ? 'is-on' : ''}" data-action="toggle" data-key="auto" role="switch" aria-checked="${state.sync.auto}"></button>
+          </div>
+        </div>
+        ${state.sync.auto ? `
+        <div class="section-head"><span class="label">同步频率</span></div>
+        <div class="group">
+          ${freqs.map(([v, l]) => `
+            <button class="option-row ${state.sync.freq === v ? 'is-active' : ''}" data-action="sync-freq" data-value="${v}">
+              <span>${l}</span><span class="radio">${I.check}</span>
+            </button>`).join('')}
+        </div>
+        <p class="hint" style="margin-top:10px;padding:0 2px">频率越短越及时，也会更耗电；开启新文章通知时，后台按此频率向 Miniflux 检查更新。</p>
+        ` : `
+        <div class="note-card">${ico('refresh')}<span>自动同步已关闭，列表只会在你手动触发时更新。</span></div>
+        `}
+        <div class="section-head"><span class="label">网络</span></div>
+        <div class="group">
+          <div class="switch-row">
+            <span class="row-main">
+              <span class="row-title">仅 Wi-Fi 下自动同步</span>
+              <span class="row-desc">使用移动网络时不自动刷新；手动同步不受影响。</span>
+            </span>
+            <button class="switch ${state.sync.wifiOnly ? 'is-on' : ''}" data-action="toggle" data-key="wifi" role="switch" aria-checked="${state.sync.wifiOnly}"></button>
+          </div>
+        </div>
+        <div class="section-head"><span class="label">手动同步</span></div>
+        <button class="btn-secondary" data-action="sync-now">${I.refresh} 立即同步</button>
+        <p class="hint" style="text-align:center;margin-top:9px">上次同步 · 2 分钟前</p>
+      </main>`;
+    },
+  };
+
+  screens.offline = {
+    title: '离线与缓存',
+    parent: 'settings',
+    render() {
+      const limits = ['200 MB', '500 MB', '1 GB', '不限'];
+      return `
+      <main class="scroll">
+        <div class="group" style="margin-top:2px">
+          <div class="switch-row" style="padding-top:11px">
+            <span class="row-main">
+              <span class="row-title">离线阅读</span>
+              <span class="row-desc">自动缓存已加载的列表与打开过的文章，断网时仍可阅读。</span>
+            </span>
+            <button class="switch ${state.offline.enabled ? 'is-on' : ''}" data-action="toggle" data-key="offline" role="switch" aria-checked="${state.offline.enabled}"></button>
+          </div>
+        </div>
+        <div class="section-head"><span class="label">缓存</span></div>
+        <div class="group">
+          <div class="stat-row">
+            <span class="row-main">
+              <span class="row-title">已用缓存</span>
+              <span class="row-desc">23 篇文章 · 148 张图片</span>
+            </span>
+            <span class="stat-value">18.4 MB</span>
+          </div>
+          <div class="choice-block">
+            <div class="row-title">缓存上限</div>
+            <div class="segmented wide" role="group" aria-label="缓存上限">
+              ${limits.map((l) => `<button class="seg ${state.offline.limit === l ? 'is-active' : ''}" data-action="cache-limit" data-value="${l}">${l}</button>`).join('')}
+            </div>
+            <p class="hint">超出上限后自动清理最早缓存的内容；离线阅读关闭时，只保留列表缓存。</p>
+          </div>
+          <button class="link-row" data-overlay-open="clearCache">
+            ${ico('trash', 'tile')}
+            <span class="row-title">清除缓存</span>
+            <span class="row-tail"><span class="row-value">释放 18.4 MB</span>${chev}</span>
+          </button>
+        </div>
+        <p class="hint" style="margin-top:12px;padding:0 2px">清除缓存不会影响账号、订阅、已读与收藏；这些数据保存在你的 Miniflux 账号里。</p>
+      </main>`;
+    },
+  };
+
+  screens.backup = {
+    title: '导入与导出',
+    parent: 'settings',
+    render() {
+      return `
+      <main class="scroll">
+        <p class="page-desc">阅读与收藏保存在你的 Miniflux 账号里，换机后用同一账号即可恢复。OPML 只用来迁移订阅源。</p>
+        <div class="section-head"><span class="label">订阅源备份</span></div>
+        <div class="group">
+          <button class="link-row" data-action="export-opml">
+            ${ico('doc', 'tile')}
+            <span class="row-title">导出 OPML</span>
+            <span class="row-tail"><span class="row-value">保存或分享</span>${chev}</span>
+          </button>
+          <button class="link-row" data-action="import-opml">
+            ${ico('transfer', 'tile')}
+            <span class="row-title">导入 OPML</span>
+            <span class="row-tail"><span class="row-value">从文件添加</span>${chev}</span>
+          </button>
+        </div>
+        <p class="hint" style="margin-top:10px;padding:0 2px">导入时已存在的订阅会跳过，不会删除现有订阅源；若导入中断，已导入的部分会保留，刷新列表确认即可。导出文件不包含令牌、已读或收藏。</p>
+        <div class="section-head"><span class="label">本地数据</span></div>
+        <div class="group">
+          <div class="stat-row">
+            <span class="row-main">
+              <span class="row-title">文章与图片缓存</span>
+              <span class="row-desc">断网时可读的本地内容</span>
+            </span>
+            <span class="stat-value">18.4 MB</span>
+          </div>
+          <button class="link-row" data-nav="offline">
+            ${ico('cloud', 'tile')}
+            <span class="row-title">管理离线与缓存</span>
+            <span class="row-tail">${chev}</span>
+          </button>
+        </div>
+      </main>`;
+    },
+  };
+
+  screens.feeds = {
+    title: '订阅源管理',
+    parent: 'settings',
+    action: `<button class="head-action" data-nav="feed-add" aria-label="添加订阅">${I.plus}</button>`,
+    render() {
+      const categories = [...new Set(FEEDS.map((f) => f.category))];
+      return `
+      <main class="scroll" style="padding-top:16px">
+        ${categories.map((c) => `
+          <div class="feed-group">
+            <div class="feed-group-label">${c}</div>
+            ${FEEDS.filter((f) => f.category === c).map((f) => `
+              <button class="feed-row" data-action="open-feed" data-feed="${f.id}">
+                <img class="feed-ico" src="${f.icon}" alt="">
+                <span class="feed-name">${f.name}</span>
+                <span class="feed-count">${f.count || ''}</span>
+                ${chev}
+              </button>`).join('')}
+          </div>`).join('')}
+        <div class="section-head"><span class="label">分类</span></div>
+        <div class="group">
+          <button class="link-row plain" data-nav="categories">
+            ${ico('folder', 'tile')}
+            <span class="row-title">管理分类</span>
+            <span class="row-tail"><span class="row-value">${categories.length} 个分类</span>${chev}</span>
+          </button>
+        </div>
+        <p class="hint" style="margin-top:12px;padding:0 2px">点击订阅源可以改名、换分类、刷新或移除。移除会同时删除该源下的文章并同步到网页版。</p>
+      </main>`;
+    },
+  };
+
+  screens['feed-edit'] = {
+    title: '编辑订阅源',
+    parent: 'feeds',
+    render() {
+      const f = state.feed;
+      return `
+      <main class="scroll">
+        <div class="feed-hero">
+          <img class="feed-ico" src="${f.icon}" alt="">
+          <div>
+            <div class="name">${f.name}</div>
+            <div class="host">${f.host}</div>
+          </div>
+        </div>
+        <div class="section-head"><span class="label">订阅设置</span></div>
+        <div class="group">
+          <div class="field" style="padding:11px 0">
+            <label for="feed-name">名称</label>
+            <input id="feed-name" value="${f.name}" autocomplete="off">
+          </div>
+          <button class="link-row plain" data-overlay-open="pickCategory" style="padding-left:2px">
+            <span class="row-title">分类</span>
+            <span class="row-tail"><span class="row-value">${f.category}</span>${chev}</span>
+          </button>
+        </div>
+        <div class="section-head"><span class="label">操作</span></div>
+        <div class="group">
+          <button class="link-row plain" data-action="refresh-feed">
+            ${ico('refresh', 'tile')}
+            <span class="row-title">刷新此订阅源</span>
+            <span class="row-tail"><span class="row-value">刚刚更新</span>${chev}</span>
+          </button>
+          <button class="link-row plain danger" data-overlay-open="removeFeed">
+            ${ico('trash', 'tile')}
+            <span class="row-title">移除订阅</span>
+            <span class="row-tail"><span class="row-value">同步到网页版</span>${chev}</span>
+          </button>
+        </div>
+        <div class="note-card">
+          ${ico('info')}
+          <span>刷新由 Miniflux 立即抓取该源，可能需要几秒，新条目随后同步到手机。移除则会同时删除该源下的文章（包括已收藏的），并同步到网页版，无法撤销。</span>
+        </div>
+      </main>`;
+    },
+  };
+
+  screens['feed-add'] = {
+    title: '添加订阅',
+    parent: 'feeds',
+    render() {
+      const isHub = state.addMode === 'rsshub';
+      const custom = state.addPreset === 'custom';
+      const presets = RSSHUB_PRESETS.map((p) => {
+        if (p.added) {
+          return `
+          <div class="preset-row is-added">
+            <span class="preset-badge"><img src="${p.icon}" alt=""></span>
+            <span class="row-main"><span class="row-title">${p.name}</span><span class="row-desc">${p.desc}</span></span>
+            <span class="added-tag">已添加</span>
+          </div>`;
+        }
+        return `
+        <button class="preset-row ${state.addPreset === p.id ? 'is-selected' : ''}" data-action="add-preset" data-preset="${p.id}">
+          <span class="preset-badge">${p.badge}</span>
+          <span class="row-main"><span class="row-title">${p.name}</span><span class="row-desc">${p.desc}</span></span>
+          <span class="radio">${I.check}</span>
+        </button>`;
+      }).join('');
+      return `
+      <main class="scroll">
+        <div class="segmented wide" role="group" aria-label="添加方式" style="margin:2px 0 14px">
+          <button class="seg ${!isHub ? 'is-active' : ''}" data-action="add-mode" data-value="rss">RSS / Atom</button>
+          <button class="seg ${isHub ? 'is-active' : ''}" data-action="add-mode" data-value="rsshub">RSSHub</button>
+        </div>
+        ${!isHub ? `
+        <p class="page-desc">输入 RSS / Atom 地址，由你的 Miniflux 服务抓取。想把 RSSHub 路由当订阅源？切到上方「RSSHub」，不用记地址。</p>
+        <div class="field">
+          <label for="feed-url">订阅地址</label>
+          <input id="feed-url" placeholder="https://example.com/feed.xml" autocomplete="off" spellcheck="false">
+        </div>
+        ` : `
+        <p class="page-desc">选择常用路由，或填写自定义路由；由你的 Fokus 服务通过 RSSHub 抓取，手机上不需要配置 RSSHub 地址。</p>
+        <div class="section-head" style="margin-top:14px"><span class="label">常用路由</span></div>
+        <div class="group">
+          ${presets}
+          <button class="preset-row ${custom ? 'is-selected' : ''}" data-action="add-preset" data-preset="custom">
+            <span class="preset-badge is-accent">${I.plus}</span>
+            <span class="row-main"><span class="row-title">自定义路由</span><span class="row-desc">填写其他 RSSHub 路由，例如 /sspai/index</span></span>
+            <span class="radio">${I.check}</span>
+          </button>
+        </div>
+        ${custom ? `
+        <div class="field" style="padding-top:6px">
+          <label for="rsshub-route">RSSHub 路由</label>
+          <input id="rsshub-route" placeholder="/sspai/index" value="${state.addRoute}" autocomplete="off" spellcheck="false" inputmode="url">
+          <p class="hint" style="margin-top:2px">以 / 开头；由服务端拼成内部 RSSHub 地址并抓取。</p>
+        </div>` : ''}
+        `}
+        <div class="section-head" style="margin-top:16px"><span class="label">分类</span></div>
+        <div class="group">
+          <button class="link-row plain" data-overlay-open="pickCategory" style="padding-left:2px">
+            <span class="row-title">归入分类</span>
+            <span class="row-tail"><span class="row-value">${state.newFeed.category}</span>${chev}</span>
+          </button>
+        </div>
+        <button class="btn-primary" data-action="add-feed">添加订阅</button>
+        <p class="hint" style="margin-top:11px;text-align:center">提交后由 Miniflux 立即抓取，可能需要几秒；成功后出现在列表里，失败会保留输入并提示原因。</p>
+        <div class="note-card">
+          ${ico('info')}
+          <span>订阅源保存在服务端，添加、修改和移除都会同步到网页版；手机上不需要再登录网页。</span>
+        </div>
+      </main>`;
+    },
+  };
+
+  screens.categories = {
+    title: '管理分类',
+    parent: 'feeds',
+    action: `<button class="head-action" data-action="add-category" aria-label="新建分类">${I.plus}</button>`,
+    render() {
+      const categories = [...new Set(FEEDS.map((f) => f.category))];
+      return `
+      <main class="scroll" style="padding-top:14px">
+        <div class="group">
+          ${categories.map((c) => {
+            const n = FEEDS.filter((f) => f.category === c).length;
+            return `<button class="link-row plain" data-action="edit-category" data-category="${c}">
+              <span class="row-title">${c}</span>
+              <span class="row-tail"><span class="row-value">${n} 个订阅源</span>${chev}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        <p class="hint" style="margin-top:12px;padding:0 2px">分类用于在侧栏和订阅源管理里分组。删除分类会连同其中的订阅源和文章一起删除，因此只有空分类可以删除；非空分类请先把订阅源移到其他分类。至少保留一个分类。</p>
+      </main>`;
+    },
+  };
+
+  screens.about = {
+    title: '关于',
+    parent: 'settings',
+    render() {
+      return `
+      <main class="scroll">
+        <div class="about-hero">
+          <div class="wordmark">Fokus<span class="dot">.</span></div>
+          <div class="about-tagline">专注地读完每一篇</div>
+          <div class="version-pill">版本 0.1.0</div>
+        </div>
+        <div class="group">
+          <button class="link-row" data-nav="privacy">
+            ${ico('shield', 'tile')}
+            <span class="row-title">隐私与凭据</span>
+            <span class="row-tail">${chev}</span>
+          </button>
+          <button class="link-row" data-nav="licenses">
+            ${ico('doc', 'tile')}
+            <span class="row-title">开源许可</span>
+            <span class="row-tail">${chev}</span>
+          </button>
+          <button class="link-row" data-overlay-open="feedback">
+            ${ico('message', 'tile')}
+            <span class="row-title">反馈与建议</span>
+            <span class="row-tail">${chev}</span>
+          </button>
+        </div>
+        <div class="about-foot">Fokus 为个人阅读而作<br>与 Miniflux 配合使用</div>
+      </main>`;
+    },
+  };
+
+  screens.privacy = {
+    title: '隐私与凭据',
+    parent: 'about',
+    render() {
+      return `
+      <main class="scroll">
+        <p class="page-desc">Fokus 是一个个人阅读客户端。你的订阅和阅读状态属于你自己的 Miniflux 服务，这里说明客户端会接触哪些数据、不会接触哪些。</p>
+        <div class="group" style="margin-top:14px">
+          <div class="legal-block">
+            <h3>令牌只保存在本机</h3>
+            <p>API 令牌由你录入，保存在设备端的受限存储中。它只会作为 <code>X-Auth-Token</code> 发送给你配置的 Miniflux 服务地址；不会写入日志、截图、OPML 或分享内容。</p>
+          </div>
+          <div class="legal-block">
+            <h3>外部内容不带凭据</h3>
+            <p>文章正文里的图片、视频和原文链接从对应站点加载，请求走独立的无凭据通道，不会携带 Miniflux 令牌；证书校验失败时会终止请求。</p>
+          </div>
+          <div class="legal-block">
+            <h3>同步范围</h3>
+            <p>已读和收藏通过你的 Miniflux 账号与网页版同步。外观、通知、阅读偏好等客户端设置和离线缓存只保存在这台手机上。</p>
+          </div>
+          <div class="legal-block">
+            <h3>没有追踪</h3>
+            <p>客户端不接入统计、广告或第三方追踪；不会把你的阅读记录发送给 Miniflux 以外的服务。</p>
+          </div>
+          <div class="legal-block">
+            <h3>清除本机数据</h3>
+            <p>退出登录会清除本机的令牌与缓存；清除缓存只删除文章与图片缓存。两者都不会删除 Miniflux 上的订阅、已读或收藏。</p>
+          </div>
+        </div>
+      </main>`;
+    },
+  };
+
+  screens.licenses = {
+    title: '开源许可',
+    parent: 'about',
+    render() {
+      return `
+      <main class="scroll">
+        <p class="page-desc">Fokus 使用以下开源组件。完整依赖清单与许可文本在构建时生成，并随应用一同提供。</p>
+        <div class="group" style="margin-top:14px">
+          <div class="legal-block">
+            <h3>界面与运行时</h3>
+            <p>Slint UI Toolkit · GPLv3 / 商业许可<br>Rust 标准库 · MIT / Apache-2.0</p>
+          </div>
+          <div class="legal-block">
+            <h3>字体</h3>
+            <p>Noto Sans SC · SIL Open Font License 1.1</p>
+          </div>
+          <div class="legal-block">
+            <h3>其他组件</h3>
+            <p>网络、序列化、时间处理等 crate 的许可与版权声明，见应用内完整清单或安装包附带的许可文件。</p>
+          </div>
+        </div>
+      </main>`;
+    },
+  };
+
+  /* ---------------- render ---------------- */
+  const phone = document.getElementById('phone');
+
+  function render() {
+    const s = screens[state.screen] || screens.settings;
+    phone.dataset.theme = state.theme;
+    const head = s.root
+      ? `<header class="root-head"><h1>设置</h1></header>`
+      : `<header class="sub-head">
+           <button class="back-btn" data-back aria-label="返回">${I.back}</button>
+           <h1>${s.title || ''}</h1>
+           ${s.action || ''}
+         </header>`;
+    phone.innerHTML = `${statusbar}${head}${s.render()}${s.tabbar ? tabbar('settings') : '<div class="home-bar"></div>'}`;
+    if (!s.tabbar) phone.querySelector('.scroll')?.classList.add('sub-scroll');
+    const sc = q.get('scroll');
+    if (sc) {
+      requestAnimationFrame(() => {
+        const el = phone.querySelector('.scroll');
+        if (!el) return;
+        el.scrollTop = sc === 'bottom' ? el.scrollHeight : Number(sc) || 0;
+      });
+    }
+    if (state.overlay) openOverlay(state.overlay);
+  }
+
+  function go(screen, opts = {}) {
+    state.screen = screen;
+    if (opts.overlay !== undefined) state.overlay = opts.overlay;
+    render();
+  }
+
+  /* ---------------- overlays ---------------- */
+  const overlays = {
+    logout: `
+      <div class="sheet">
+        <div class="sheet-grip"></div>
+        <h2>退出登录？</h2>
+        <p>退出后会清除本机的令牌与缓存。Miniflux 上的订阅、已读和收藏不受影响，之后可用新的令牌重新连接。</p>
+        <div class="sheet-actions">
+          <button class="btn-ghost" data-overlay-close>取消</button>
+          <button class="btn-danger" data-action="logout-confirm">退出登录</button>
+        </div>
+      </div>`,
+    token: `
+      <div class="sheet">
+        <div class="sheet-grip"></div>
+        <h2>更换 API 令牌</h2>
+        <p>在 Miniflux 网页版「设置 → API 密钥」创建或复制令牌。Fokus 只把它发送到当前服务地址，不会显示或写入日志。</p>
+        <div class="field" style="padding-bottom:2px">
+          <label for="token-input">新的 API 令牌</label>
+          <input id="token-input" type="password" placeholder="粘贴令牌" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="sheet-actions">
+          <button class="btn-ghost" data-overlay-close>取消</button>
+          <button class="btn-soft" data-action="token-save">验证并保存</button>
+        </div>
+      </div>`,
+    clearCache: `
+      <div class="sheet">
+        <div class="sheet-grip"></div>
+        <h2>清除缓存？</h2>
+        <p>将删除本机缓存的文章与图片（约 18.4 MB），下次打开时需要重新联网获取。账号、订阅、已读与收藏不受影响。</p>
+        <div class="sheet-actions">
+          <button class="btn-ghost" data-overlay-close>取消</button>
+          <button class="btn-danger" data-action="clear-cache-confirm">清除</button>
+        </div>
+      </div>`,
+    removeFeed: () => `
+      <div class="sheet">
+        <div class="sheet-grip"></div>
+        <h2>移除「${state.feed.name}」？</h2>
+        <p>该订阅源下的文章会一并从你的 Miniflux 账号移除，包括已收藏的文章；此操作会同步到网页版，且无法撤销。</p>
+        <div class="sheet-actions">
+          <button class="btn-ghost" data-overlay-close>取消</button>
+          <button class="btn-danger" data-action="remove-feed-confirm">移除订阅</button>
+        </div>
+      </div>`,
+    pickCategory: () => {
+      const categories = [...new Set(FEEDS.map((f) => f.category))];
+      const current = state.screen === 'feed-add' ? state.newFeed.category : state.feed.category;
+      return `
+      <div class="sheet">
+        <div class="sheet-grip"></div>
+        <h2>选择分类</h2>
+        <div class="group" style="margin-top:8px">
+          ${categories.map((c) => `
+            <button class="option-row ${c === current ? 'is-active' : ''}" data-action="pick-category" data-value="${c}">
+              <span>${c}</span><span class="radio">${I.check}</span>
+            </button>`).join('')}
+        </div>
+        <p class="hint" style="margin-top:10px">要新增分类，请回到「管理分类」。</p>
+      </div>`;
+    },
+    feedback: `
+      <div class="sheet">
+        <div class="sheet-grip"></div>
+        <h2>反馈与建议</h2>
+        <p>告诉我在阅读中遇到的问题，或你希望 Fokus 改进的地方。发送时会打开系统邮件应用，收件人已填好。</p>
+        <div class="mail-to">${I.mail}<span>发送到 <strong>${FEEDBACK_EMAIL}</strong></span></div>
+        <div class="field" style="padding-bottom:2px">
+          <textarea id="feedback-text" rows="3" placeholder="写下你的反馈…"></textarea>
+        </div>
+        <p class="hint">邮件会附带应用版本与设备信息，不会包含令牌、订阅或阅读记录。</p>
+        <div class="sheet-actions">
+          <button class="btn-ghost" data-overlay-close>取消</button>
+          <button class="btn-soft" data-action="feedback-send">用邮件发送</button>
+        </div>
+      </div>`,
+  };
+
+  function openOverlay(name) {
+    let scrim = phone.querySelector('.scrim');
+    if (!scrim) {
+      scrim = document.createElement('div');
+      scrim.className = 'scrim';
+      phone.appendChild(scrim);
+    }
+    scrim.innerHTML = typeof overlays[name] === 'function' ? overlays[name]() : (overlays[name] || '');
+    scrim.dataset.overlay = name;
+    requestAnimationFrame(() => scrim.classList.add('is-open'));
+  }
+  function closeOverlay() {
+    const scrim = phone.querySelector('.scrim');
+    if (!scrim) return;
+    scrim.classList.remove('is-open');
+    state.overlay = '';
+    setTimeout(() => scrim.remove(), 200);
+  }
+  function toast(text) {
+    let el = phone.querySelector('.toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'toast';
+      phone.appendChild(el);
+    }
+    el.textContent = text;
+    requestAnimationFrame(() => el.classList.add('is-show'));
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('is-show'), 1700);
+  }
+
+  /* ---------------- events ---------------- */
+  phone.addEventListener('click', (e) => {
+    const overlayClose = e.target.closest('[data-overlay-close]');
+    if (overlayClose) { closeOverlay(); return; }
+
+    const overlayOpen = e.target.closest('[data-overlay-open]');
+    if (overlayOpen) {
+      openOverlay(overlayOpen.dataset.overlayOpen);
+      return;
+    }
+
+    const nav = e.target.closest('[data-nav]');
+    if (nav) {
+      const target = nav.dataset.nav;
+      if (target === 'settings' || screens[target]) {
+        state.overlay = '';
+        go(target);
+      } else {
+        toast('该页面仅在本设计稿中占位');
+      }
+      return;
+    }
+    const back = e.target.closest('[data-back]');
+    if (back) {
+      const parent = screens[state.screen]?.parent || 'settings';
+      state.overlay = '';
+      go(parent);
+      return;
+    }
+    const act = e.target.closest('[data-action]');
+    if (!act) return;
+    const action = act.dataset.action;
+    if (action === 'theme') {
+      state.themeChoice = act.dataset.choice;
+      state.theme = state.themeChoice === 'system' ? (state.sysDark ? 'dark' : 'light') : state.themeChoice;
+      render();
+    } else if (action === 'size') {
+      const kind = act.dataset.kind;
+      const dir = Number(act.dataset.dir);
+      if (kind === 'list') state.listIdx = Math.min(3, Math.max(0, state.listIdx + dir));
+      else state.readIdx = Math.min(3, Math.max(0, state.readIdx + dir));
+      const y = phone.querySelector('.scroll')?.scrollTop || 0;
+      render();
+      const el = phone.querySelector('.scroll');
+      if (el) el.scrollTop = y;
+    } else if (action === 'reset-appearance') {
+      state.themeChoice = 'system';
+      state.theme = state.sysDark ? 'dark' : 'light';
+      state.listIdx = 1;
+      state.readIdx = 1;
+      render();
+      toast('已恢复默认外观');
+    } else if (action === 'logout-confirm') {
+      closeOverlay();
+      go('account');
+      setTimeout(() => toast('已退出登录（设计稿演示）'), 180);
+    } else if (action === 'token-save') {
+      closeOverlay();
+      setTimeout(() => toast('连接已验证，令牌已更新（演示）'), 180);
+    } else if (action === 'clear-cache-confirm') {
+      closeOverlay();
+      setTimeout(() => toast('缓存已清除（演示）'), 180);
+    } else if (action === 'remove-feed-confirm') {
+      closeOverlay();
+      go('feeds');
+      setTimeout(() => toast('已移除订阅（演示）'), 180);
+    } else if (action === 'check-connection') {
+      toast('连接正常，服务可用（演示）');
+    } else if (action === 'reading-open') {
+      state.reading.open = act.dataset.value;
+      render();
+    } else if (action === 'notif-mode') {
+      state.notifications.mode = act.dataset.value;
+      render();
+    } else if (action === 'scope') {
+      state.notifications.scope = act.dataset.value;
+      render();
+    } else if (action === 'notif-feed') {
+      const id = act.dataset.feed;
+      const list = state.notifications.feeds;
+      state.notifications.feeds = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+      render();
+    } else if (action === 'sync-freq') {
+      state.sync.freq = Number(act.dataset.value);
+      render();
+    } else if (action === 'sync-now') {
+      toast('正在同步…');
+      setTimeout(() => toast('同步完成 · 刚刚（演示）'), 900);
+    } else if (action === 'cache-limit') {
+      state.offline.limit = act.dataset.value;
+      render();
+    } else if (action === 'open-feed') {
+      state.feed = FEEDS.find((f) => f.id === act.dataset.feed) || FEEDS[0];
+      go('feed-edit');
+    } else if (action === 'refresh-feed') {
+      toast('正在刷新订阅源…');
+      setTimeout(() => toast('订阅源已更新（演示）'), 900);
+    } else if (action === 'add-mode') {
+      state.addMode = act.dataset.value;
+      render();
+    } else if (action === 'add-preset') {
+      state.addPreset = act.dataset.preset;
+      render();
+    } else if (action === 'add-feed') {
+      if (state.addMode === 'rsshub') {
+        let route = '';
+        if (state.addPreset === 'custom') {
+          const input = phone.querySelector('#rsshub-route');
+          route = input ? input.value.trim() : '';
+          state.addRoute = route;
+          if (!route || !route.startsWith('/')) {
+            toast('自定义路由请以 / 开头');
+            input?.focus();
+            return;
+          }
+        } else {
+          const preset = RSSHUB_PRESETS.find((p) => p.id === state.addPreset && !p.added);
+          route = preset ? preset.route : '';
+          if (!route) { toast('请选择一个常用路由'); return; }
+        }
+        toast('已提交给 Miniflux，正在抓取（演示）');
+        setTimeout(() => go('feeds'), 700);
+      } else {
+        const input = phone.querySelector('#feed-url');
+        if (!input || !input.value.trim()) {
+          toast('请先填写订阅地址');
+          input?.focus();
+        } else {
+          toast('已提交给 Miniflux，正在抓取（演示）');
+          setTimeout(() => go('feeds'), 700);
+        }
+      }
+    } else if (action === 'export-opml') {
+      toast('正在准备 OPML 文件…（演示）');
+    } else if (action === 'import-opml') {
+      toast('请选择 OPML 文件（演示）');
+    } else if (action === 'add-category') {
+      toast('新建分类（设计稿演示）');
+    } else if (action === 'edit-category') {
+      toast('分类编辑（设计稿演示）');
+    } else if (action === 'pick-category') {
+      if (state.screen === 'feed-add') state.newFeed.category = act.dataset.value;
+      else state.feed.category = act.dataset.value;
+      closeOverlay();
+      render();
+    } else if (action === 'feedback-send') {
+      closeOverlay();
+      setTimeout(() => toast('已打开系统邮件应用（演示）'), 180);
+    } else if (action === 'open-notification-settings') {
+      toast('将打开系统通知设置（演示）');
+    } else if (action === 'toggle') {
+      const key = act.dataset.key;
+      if (key === 'notif') state.notifOn = !state.notifOn;
+      if (key === 'quiet') state.quietOn = !state.quietOn;
+      if (key === 'remember') state.reading.remember = !state.reading.remember;
+      if (key === 'auto') state.sync.auto = !state.sync.auto;
+      if (key === 'wifi') state.sync.wifiOnly = !state.sync.wifiOnly;
+      if (key === 'offline') state.offline.enabled = !state.offline.enabled;
+      render();
+    }
+  });
+  phone.addEventListener('click', (e) => {
+    if (e.target.classList.contains('scrim')) closeOverlay();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
