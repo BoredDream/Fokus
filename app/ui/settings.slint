@@ -1,0 +1,2791 @@
+// Settings pages (D01): root, account/connection, appearance, reading,
+// notifications, feed/category management, sync, offline cache, OPML and about.
+
+import { ScrollView } from "std-widgets.slint";
+import { Palette, TypeScale } from "theme.slint";
+import { SettingsView, FeedRow, CategoryRow, NotifyFeedRow, RssHubPresetRow, SidebarRow } from "types.slint";
+import { BottomNav } from "list.slint";
+import {
+    BackIcon,
+    ChevronRightIcon,
+    UserIcon,
+    SunIcon,
+    BookIcon,
+    BellIcon,
+    RssIcon,
+    CloudIcon,
+    RefreshIcon,
+    SwapIcon,
+    InfoIcon,
+    ShieldIcon,
+    FileIcon,
+    MailIcon,
+    PlusIcon,
+    TrashIcon,
+    CheckIcon,
+} from "icons.slint";
+import { ChoiceBar, ToggleSwitch, TextField, PrimaryButton, SecondaryButton, SegmentedTwo } from "forms.slint";
+
+component SettingsHeader inherits Rectangle {
+    in property <string> title;
+    in property <bool> show-back: false;
+    callback back();
+
+    height: 57px;
+    background: Palette.bg;
+
+    if root.show-back: BackIcon {
+        x: 14px;
+        y: 16px;
+    }
+    if root.show-back: TouchArea {
+        x: 6px;
+        y: 9px;
+        width: 42px;
+        height: 38px;
+        clicked => {
+            root.back();
+        }
+    }
+    Text {
+        x: root.show-back ? 52px : 20px;
+        y: 0;
+        width: parent.width - (root.show-back ? 72px : 40px);
+        height: 57px;
+        text: root.title;
+        font-size: 20px;
+        font-weight: 700;
+        color: Palette.text;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    Rectangle {
+        x: 0;
+        y: parent.height - 1px;
+        width: parent.width;
+        height: 1px;
+        background: Palette.divider;
+    }
+}
+
+component GroupLabel inherits Text {
+    height: 26px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: Palette.text-muted;
+    vertical-alignment: bottom;
+}
+
+component NavRow inherits Rectangle {
+    in property <int> icon: 0;
+    in property <string> title;
+    in property <string> value: "";
+    callback clicked();
+
+    height: 54px;
+    background: #00000000;
+
+    Rectangle {
+        x: 0;
+        y: 11px;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: Palette.accent-soft;
+
+        if icon == 0: UserIcon { x: 6px; y: 6px; }
+        if icon == 1: SunIcon { x: 6px; y: 6px; }
+        if icon == 2: BookIcon { x: 6px; y: 6px; }
+        if icon == 3: BellIcon { x: 6px; y: 6px; }
+        if icon == 4: RssIcon { x: 6px; y: 6px; }
+        if icon == 5: CloudIcon { x: 6px; y: 6px; }
+        if icon == 6: RefreshIcon { x: 6px; y: 6px; }
+        if icon == 7: SwapIcon { x: 6px; y: 6px; }
+        if icon == 8: ShieldIcon { x: 6px; y: 6px; }
+        if icon == 9: FileIcon { x: 6px; y: 6px; }
+        if icon == 10: MailIcon { x: 6px; y: 6px; }
+        if icon == 11: InfoIcon { x: 5px; y: 5px; tint: Palette.accent; }
+    }
+
+    Text {
+        x: 46px;
+        y: 0;
+        width: parent.width - 46px - 92px;
+        height: 54px;
+        text: root.title;
+        font-size: 15.5px;
+        color: Palette.text;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    Text {
+        x: parent.width - 132px;
+        y: 0;
+        width: 102px;
+        height: 54px;
+        text: root.value;
+        font-size: 12.5px;
+        color: Palette.text-secondary;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    ChevronRightIcon {
+        x: parent.width - 24px;
+        y: 18px;
+    }
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+component ToggleLine inherits Rectangle {
+    in property <string> title;
+    in property <string> desc: "";
+    in property <bool> checked: false;
+    callback changed(bool);
+
+    height: root.desc == "" ? 52px : 66px;
+    background: #00000000;
+
+    Text {
+        x: 0;
+        y: root.desc == "" ? 0 : 8px;
+        width: parent.width - 66px;
+        height: root.desc == "" ? 52px : 24px;
+        text: root.title;
+        font-size: 15.5px;
+        color: Palette.text;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    if root.desc != "": Text {
+        x: 0;
+        y: 32px;
+        width: parent.width - 66px;
+        height: 20px;
+        text: root.desc;
+        font-size: 12px;
+        color: Palette.text-muted;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    ToggleSwitch {
+        x: parent.width - 46px;
+        y: (parent.height - 28px) / 2;
+        checked: root.checked;
+        toggled(value) => {
+            root.changed(value);
+        }
+    }
+}
+
+component MessageBanner inherits Rectangle {
+    in property <string> text: "";
+    in property <bool> error: false;
+
+    height: banner-text.preferred-height + 20px;
+    border-radius: 10px;
+    background: root.error ? Palette.danger-soft : Palette.surface;
+
+    banner-text := Text {
+        x: 12px;
+        y: 10px;
+        width: parent.width - 24px;
+        height: self.preferred-height;
+        text: root.text;
+        font-size: 12.5px;
+        color: root.error ? Palette.danger : Palette.text-secondary;
+        wrap: word-wrap;
+        line-height-factor: 1.3;
+    }
+}
+
+component ConfirmSheet inherits Rectangle {
+    in property <string> title: "";
+    in property <string> body: "";
+    in property <string> confirm-label: "确认";
+    in property <bool> danger: true;
+    callback cancel();
+    callback confirm();
+
+    background: Palette.scrim;
+
+    TouchArea {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height - 244px;
+        clicked => {
+            root.cancel();
+        }
+    }
+
+    Rectangle {
+        x: 20px;
+        y: parent.height - 236px;
+        width: parent.width - 40px;
+        height: 220px;
+        border-radius: 18px;
+        background: Palette.surface;
+
+        Text {
+            x: 18px;
+            y: 18px;
+            width: parent.width - 36px;
+            height: self.preferred-height;
+            text: root.title;
+            font-size: 17px;
+            font-weight: 700;
+            color: Palette.text;
+        }
+        Text {
+            x: 18px;
+            y: 52px;
+            width: parent.width - 36px;
+            height: self.preferred-height;
+            text: root.body;
+            font-size: 12.5px;
+            color: Palette.text-secondary;
+            wrap: word-wrap;
+            line-height-factor: 1.35;
+        }
+        SecondaryButton {
+            x: 18px;
+            y: 146px;
+            width: (parent.width - 46px) / 2;
+            height: 44px;
+            text: "取消";
+            clicked => {
+                root.cancel();
+            }
+        }
+        SecondaryButton {
+            x: parent.width / 2 + 5px;
+            y: 146px;
+            width: (parent.width - 46px) / 2;
+            height: 44px;
+            text: root.confirm-label;
+            danger: root.danger;
+            clicked => {
+                root.confirm();
+            }
+        }
+    }
+}
+
+component TimeAdjustRow inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    callback adjust(int);
+
+    height: 50px;
+    background: Palette.surface;
+    border-radius: 12px;
+
+    Text {
+        x: 14px;
+        y: 0;
+        height: 50px;
+        width: parent.width - 170px;
+        text: root.label;
+        font-size: 14px;
+        color: Palette.text;
+        vertical-alignment: center;
+    }
+    SecondaryButton {
+        x: parent.width - 148px;
+        y: 7px;
+        width: 36px;
+        height: 36px;
+        text: "−";
+        clicked => {
+            root.adjust(-30);
+        }
+    }
+    Text {
+        x: parent.width - 106px;
+        y: 0;
+        width: 64px;
+        height: 50px;
+        text: root.value;
+        font-size: 15px;
+        font-weight: 600;
+        color: Palette.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    SecondaryButton {
+        x: parent.width - 36px;
+        y: 7px;
+        width: 36px;
+        height: 36px;
+        text: "+";
+        clicked => {
+            root.adjust(30);
+        }
+    }
+}
+
+component CategoryPickRow inherits Rectangle {
+    in property <string> title;
+    in property <bool> selected: false;
+    callback picked();
+
+    height: 46px;
+    border-radius: 11px;
+    background: root.selected ? Palette.accent-soft : Palette.surface;
+
+    Text {
+        x: 14px;
+        y: 0;
+        width: parent.width - 58px;
+        height: 46px;
+        text: root.title;
+        font-size: 14px;
+        font-weight: root.selected ? 600 : 400;
+        color: root.selected ? Palette.accent : Palette.text;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    if root.selected: CheckIcon {
+        x: parent.width - 34px;
+        y: 13px;
+        tint: Palette.accent;
+    }
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        clicked => {
+            root.picked();
+        }
+    }
+}
+
+export component SettingsPage inherits Rectangle {
+    in property <SettingsView> settings;
+    in property <[FeedRow]> feeds;
+    in property <[CategoryRow]> categories;
+    in property <[NotifyFeedRow]> notify-feeds;
+    in property <[RssHubPresetRow]> rsshub-presets;
+    in property <[SidebarRow]> feed-manage-rows;
+    in property <string> feedback-email: "feedback@example.com";
+    in property <int> page: 0;
+    in property <bool> busy: false;
+    in property <string> message: "";
+    in property <bool> message-error: false;
+
+    callback action(string, string);
+    callback back();
+    callback tab-clicked(int);
+
+    in-out property <int> selected-feed-id: 0;
+    in-out property <string> feed-title-draft: "";
+    in-out property <int> feed-category-draft: 0;
+    in-out property <string> feed-url: "";
+    in-out property <int> add-mode: 0;
+    in-out property <string> add-url: "";
+    in-out property <int> add-category-id: 0;
+    in-out property <int> rsshub-preset: 0;
+    in-out property <string> add-rsshub-route: "";
+    in-out property <string> category-new-title: "";
+    in-out property <int> category-selected-id: 0;
+    in-out property <string> category-rename-draft: "";
+    in-out property <int> category-selected-feed-count: 0;
+    in-out property <bool> category-delete-enabled: false;
+    in-out property <string> opml-text: "";
+    in-out property <string> feedback-text: "";
+    in-out property <bool> feedback-open: false;
+
+    in-out property <bool> token-open: false;
+    in-out property <string> token-draft: "";
+    in-out property <bool> logout-confirm: false;
+    in-out property <bool> remove-feed-confirm: false;
+    in-out property <bool> delete-category-confirm: false;
+    in-out property <bool> clear-cache-confirm: false;
+    in-out property <bool> import-confirm: false;
+
+    background: Palette.bg;
+
+    // ===== Root page =====
+    if root.page == 0: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "设置";
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px - 62px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 10px;
+
+                // Account card.
+                Rectangle {
+                    width: parent.width;
+                    height: 92px;
+                    border-radius: 16px;
+                    background: Palette.surface;
+
+                    Rectangle {
+                        x: 16px;
+                        y: 23px;
+                        width: 46px;
+                        height: 46px;
+                        border-radius: 23px;
+                        background: Palette.accent-soft;
+
+                        Text {
+                            x: 0;
+                            y: 0;
+                            width: parent.width;
+                            height: parent.height;
+                            text: root.settings.account-initial;
+                            font-size: 18px;
+                            font-weight: 700;
+                            color: Palette.accent;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                    Text {
+                        x: 74px;
+                        y: 22px;
+                        width: parent.width - 74px - 46px;
+                        height: 24px;
+                        text: root.settings.account-name;
+                        font-size: 16px;
+                        font-weight: 600;
+                        color: Palette.text;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Text {
+                        x: 74px;
+                        y: 48px;
+                        width: parent.width - 74px - 46px;
+                        height: 20px;
+                        text: root.settings.server-host;
+                        font-size: 12px;
+                        color: Palette.text-secondary;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Rectangle {
+                        x: 74px;
+                        y: 68px;
+                        width: status-text.preferred-width + 22px;
+                        height: 18px;
+                        border-radius: 9px;
+                        background: Palette.surface-strong;
+
+                        Rectangle {
+                            x: 7px;
+                            y: 6px;
+                            width: 6px;
+                            height: 6px;
+                            border-radius: 3px;
+                            background: root.settings.connection-state == 1 ? Palette.success : (root.settings.connection-state == 0 ? Palette.text-muted : Palette.danger);
+                        }
+                        status-text := Text {
+                            x: 18px;
+                            y: 0;
+                            height: 18px;
+                            text: root.settings.connection-text;
+                            font-size: 10.5px;
+                            font-weight: 500;
+                            color: Palette.text-secondary;
+                            vertical-alignment: center;
+                        }
+                    }
+                    ChevronRightIcon {
+                        x: parent.width - 30px;
+                        y: 37px;
+                    }
+                    TouchArea {
+                        width: parent.width;
+                        height: parent.height;
+                        clicked => {
+                            root.action("open-page", "1");
+                        }
+                    }
+                }
+
+                GroupLabel { text: "外观"; }
+
+                Text {
+                    height: self.preferred-height;
+                    text: "主题";
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Palette.text-secondary;
+                }
+                ChoiceBar {
+                    options: ["跟随系统", "浅色", "深色"];
+                    selected: root.settings.theme;
+                    changed(value) => {
+                        root.action("theme", "" + value);
+                    }
+                }
+
+                Text {
+                    height: self.preferred-height;
+                    text: "列表字号";
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Palette.text-secondary;
+                }
+                ChoiceBar {
+                    options: ["小", "标准", "大", "特大"];
+                    selected: root.settings.list-size;
+                    changed(value) => {
+                        root.action("list-size", "" + value);
+                    }
+                }
+
+                Text {
+                    height: self.preferred-height;
+                    text: "阅读字号";
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Palette.text-secondary;
+                }
+                ChoiceBar {
+                    options: ["小", "标准", "大", "特大"];
+                    selected: root.settings.read-size;
+                    changed(value) => {
+                        root.action("read-size", "" + value);
+                    }
+                }
+
+                // Live preview.
+                Rectangle {
+                    width: parent.width;
+                    height: 166px;
+                    border-radius: 14px;
+                    background: Palette.surface;
+                    border-width: 1px;
+                    border-color: Palette.divider;
+
+                    Text {
+                        x: 16px;
+                        y: 16px;
+                        width: parent.width - 32px;
+                        height: self.preferred-height;
+                        text: "给手机做减法，我只留下了七个小组件";
+                        font-size: TypeScale.list-title;
+                        font-weight: 600;
+                        color: Palette.text;
+                        wrap: word-wrap;
+                        line-height-factor: 1.1;
+                    }
+                    Text {
+                        x: 16px;
+                        y: 46px;
+                        width: parent.width - 32px;
+                        height: self.preferred-height;
+                        text: "少数派 · 林川 · 8 分钟前";
+                        font-size: 11.5px;
+                        color: Palette.text-secondary;
+                    }
+                    Rectangle {
+                        x: 16px;
+                        y: 72px;
+                        width: parent.width - 32px;
+                        height: 1px;
+                        background: Palette.divider;
+                    }
+                    Text {
+                        x: 16px;
+                        y: 86px;
+                        width: parent.width - 32px;
+                        height: self.preferred-height;
+                        text: "如果一个工具需要我先想起它，那它大概率没有在帮我。把注意力留给真正重要的事。";
+                        font-size: TypeScale.read-body;
+                        color: Palette.preview-text;
+                        wrap: word-wrap;
+                        line-height-factor: 1.35;
+                        overflow: elide;
+                    }
+                }
+
+                SecondaryButton {
+                    width: 112px;
+                    height: 36px;
+                    text: "恢复默认";
+                    clicked => {
+                        root.action("reset-appearance", "");
+                    }
+                }
+
+                GroupLabel { text: "阅读与通知"; }
+                NavRow {
+                    icon: 2;
+                    title: "阅读偏好";
+                    value: root.settings.open-mode-summary;
+                    clicked => {
+                        root.action("open-page", "2");
+                    }
+                }
+                NavRow {
+                    icon: 3;
+                    title: "新文章通知";
+                    value: root.settings.notifications-summary;
+                    clicked => {
+                        root.action("open-page", "3");
+                    }
+                }
+
+                GroupLabel { text: "订阅与数据"; }
+                NavRow {
+                    icon: 4;
+                    title: "订阅源管理";
+                    value: root.settings.feed-count + " 个订阅源";
+                    clicked => {
+                        root.action("open-page", "4");
+                    }
+                }
+                NavRow {
+                    icon: 6;
+                    title: "同步与刷新";
+                    value: root.settings.sync-summary;
+                    clicked => {
+                        root.action("open-page", "8");
+                    }
+                }
+                NavRow {
+                    icon: 5;
+                    title: "离线与缓存";
+                    value: root.settings.cache-size;
+                    clicked => {
+                        root.action("open-page", "9");
+                    }
+                }
+                NavRow {
+                    icon: 7;
+                    title: "导入与导出";
+                    value: "OPML";
+                    clicked => {
+                        root.action("open-page", "10");
+                    }
+                }
+
+                GroupLabel { text: "关于"; }
+                NavRow {
+                    icon: 11;
+                    title: "关于 Fokus";
+                    value: root.settings.version;
+                    clicked => {
+                        root.action("open-page", "11");
+                    }
+                }
+
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "Fokus " + root.settings.version + " · 设置只保存在本机";
+                    font-size: 11px;
+                    color: Palette.text-muted;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+
+        BottomNav {
+            x: 0;
+            y: parent.height - 62px;
+            width: parent.width;
+            active-tab: 2;
+            tab-clicked(idx) => {
+                root.tab-clicked(idx);
+            }
+        }
+    }
+
+    // ===== Account page =====
+    if root.page == 1: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "账号与连接";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 10px;
+
+                Rectangle {
+                    width: parent.width;
+                    height: 128px;
+                    border-radius: 16px;
+                    background: Palette.surface;
+
+                    Rectangle {
+                        x: 16px;
+                        y: 18px;
+                        width: 48px;
+                        height: 48px;
+                        border-radius: 24px;
+                        background: Palette.accent-soft;
+                        Text {
+                            x: 0;
+                            y: 0;
+                            width: parent.width;
+                            height: parent.height;
+                            text: root.settings.account-initial;
+                            font-size: 19px;
+                            font-weight: 700;
+                            color: Palette.accent;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                    Text {
+                        x: 76px;
+                        y: 18px;
+                        width: parent.width - 76px - 20px;
+                        height: 24px;
+                        text: root.settings.account-name;
+                        font-size: 17px;
+                        font-weight: 600;
+                        color: Palette.text;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Text {
+                        x: 76px;
+                        y: 44px;
+                        width: parent.width - 76px - 20px;
+                        height: 20px;
+                        text: root.settings.connection-text;
+                        font-size: 12px;
+                        color: root.settings.connection-state == 1 ? Palette.success : (root.settings.connection-state == 0 ? Palette.text-muted : Palette.danger);
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        x: 16px;
+                        y: 78px;
+                        width: parent.width - 32px;
+                        height: 18px;
+                        text: root.settings.server-url;
+                        font-size: 12px;
+                        color: Palette.text-secondary;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        x: 16px;
+                        y: 100px;
+                        width: parent.width - 32px;
+                        height: 18px;
+                        text: "上次同步：" + root.settings.last-sync;
+                        font-size: 11.5px;
+                        color: Palette.text-muted;
+                        vertical-alignment: center;
+                    }
+                }
+
+                if root.message != "": Rectangle {
+                    width: parent.width;
+                    height: msg.preferred-height + 20px;
+                    border-radius: 10px;
+                    background: root.message-error ? Palette.danger-soft : Palette.surface;
+
+                    msg := Text {
+                        x: 12px;
+                        y: 10px;
+                        width: parent.width - 24px;
+                        height: self.preferred-height;
+                        text: root.message;
+                        font-size: 12px;
+                        color: root.message-error ? Palette.danger : Palette.text-secondary;
+                        wrap: word-wrap;
+                    }
+                }
+
+                GroupLabel { text: "连接"; }
+                NavRow {
+                    icon: 6;
+                    title: "检查连接";
+                    value: root.settings.connection-text;
+                    clicked => {
+                        root.action("check-connection", "");
+                    }
+                }
+                NavRow {
+                    icon: 8;
+                    title: "更换 API 令牌";
+                    value: "";
+                    clicked => {
+                        root.token-open = !root.token-open;
+                        root.token-draft = "";
+                    }
+                }
+
+                if root.token-open: Rectangle {
+                    width: parent.width;
+                    height: 184px;
+                    border-radius: 14px;
+                    background: Palette.surface;
+
+                    Text {
+                        x: 14px;
+                        y: 12px;
+                        width: parent.width - 28px;
+                        height: self.preferred-height;
+                        text: "从 Miniflux 网页版「设置 → API 密钥」获取新令牌。令牌只发往当前服务地址，成功验证并账号一致后才会替换。";
+                        font-size: 11.5px;
+                        color: Palette.text-secondary;
+                        wrap: word-wrap;
+                        line-height-factor: 1.3;
+                    }
+                    TextField {
+                        x: 14px;
+                        y: 62px;
+                        width: parent.width - 28px;
+                        height: 44px;
+                        text <=> root.token-draft;
+                        placeholder: "粘贴新的 API 令牌";
+                        password: true;
+                        enabled: !root.busy;
+                    }
+                    PrimaryButton {
+                        x: 14px;
+                        y: 116px;
+                        width: parent.width - 28px;
+                        height: 44px;
+                        text: "验证并保存";
+                        busy: root.busy;
+                        enabled: root.token-draft != "";
+                        clicked => {
+                            root.action("token-save", root.token-draft);
+                        }
+                    }
+                    SecondaryButton {
+                        x: (parent.width - 90px) / 2;
+                        y: 166px;
+                        width: 90px;
+                        height: 32px;
+                        text: "收起";
+                        clicked => {
+                            root.token-open = false;
+                            root.token-draft = "";
+                        }
+                    }
+                }
+
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "账号只支持单账号使用。要更换服务或账号，请先退出登录，再回到首次连接。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.35;
+                }
+
+                SecondaryButton {
+                    width: parent.width;
+                    height: 46px;
+                    text: "退出登录";
+                    danger: true;
+                    clicked => {
+                        root.logout-confirm = true;
+                    }
+                }
+            }
+        }
+    }
+
+    // ===== Reading page =====
+    if root.page == 2: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "阅读偏好";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 12px;
+
+                GroupLabel { text: "打开文章"; }
+                ChoiceBar {
+                    options: ["应用内阅读", "系统浏览器"];
+                    selected: root.settings.open-mode;
+                    changed(value) => {
+                        root.action("open-mode", "" + value);
+                    }
+                }
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: root.settings.open-mode == 0
+                        ? "在 Fokus 详情页阅读全文，保留来源、配图与阅读字号。内容成功展示后自动标记已读；正文加载失败或无正文时保持未读。"
+                        : "把原文交给系统默认浏览器打开，点开即标记已读。";
+                    font-size: 12.5px;
+                    color: Palette.text-secondary;
+                    wrap: word-wrap;
+                    line-height-factor: 1.35;
+                }
+
+                GroupLabel { text: "阅读位置"; }
+                ToggleLine {
+                    title: "记住阅读位置";
+                    desc: "回到首页或重新打开应用时，停在上次看到的那篇附近。";
+                    checked: root.settings.remember-position;
+                    changed(value) => {
+                        root.action("remember-position", value ? "1" : "0");
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width;
+                    height: note-text.preferred-height + 32px;
+                    border-radius: 14px;
+                    background: Palette.surface;
+
+                    note-text := Text {
+                        x: 16px;
+                        y: 16px;
+                        width: parent.width - 32px;
+                        height: self.preferred-height;
+                        text: "已经确定的规则：内容成功展示后自动标记已读；正文加载失败或无正文时保持原状态。只滚动列表不会改变状态；返回列表后，读过的文章以更轻的样式留在原位。";
+                        font-size: 12px;
+                        color: Palette.text-secondary;
+                        wrap: word-wrap;
+                        line-height-factor: 1.4;
+                    }
+                }
+            }
+        }
+    }
+
+    // ===== Notifications =====
+    if root.page == 3: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "新文章通知";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 12px;
+
+                if root.message != "": MessageBanner {
+                    text: root.message;
+                    error: root.message-error;
+                }
+
+                ToggleLine {
+                    title: "新文章通知";
+                    desc: "同步发现新文章时提醒；默认关闭，首次连接后不会被立即打扰。";
+                    checked: root.settings.notifications-enabled;
+                    changed(value) => {
+                        root.action("notifications-enabled", value ? "1" : "0");
+                    }
+                }
+
+                if root.settings.notifications-enabled: VerticalLayout {
+                    width: parent.width;
+                    spacing: 10px;
+
+                    Text {
+                        height: self.preferred-height;
+                        text: "提醒方式";
+                        font-size: 13px;
+                        font-weight: 600;
+                        color: Palette.text-secondary;
+                    }
+                    ChoiceBar {
+                        options: ["汇总提醒", "每篇提醒"];
+                        selected: root.settings.notification-mode;
+                        changed(value) => {
+                            root.action("notification-mode", "" + value);
+                        }
+                    }
+                    Text {
+                        width: parent.width;
+                        height: self.preferred-height;
+                        text: "汇总提醒在每次同步发现新文章时合并为一条；每篇提醒为每篇新文章单独发一条。";
+                        font-size: 12px;
+                        color: Palette.text-muted;
+                        wrap: word-wrap;
+                        line-height-factor: 1.35;
+                    }
+
+                    Text {
+                        height: self.preferred-height;
+                        text: "通知范围";
+                        font-size: 13px;
+                        font-weight: 600;
+                        color: Palette.text-secondary;
+                    }
+                    ChoiceBar {
+                        options: ["全部订阅源", "指定订阅源"];
+                        selected: root.settings.notification-scope;
+                        changed(value) => {
+                            root.action("notification-scope", "" + value);
+                        }
+                    }
+
+                    if root.settings.notification-scope == 1: Rectangle {
+                        width: parent.width;
+                        height: notify-list.height + 16px;
+                        border-radius: 14px;
+                        background: Palette.surface;
+
+                        notify-list := VerticalLayout {
+                            x: 8px;
+                            y: 8px;
+                            width: parent.width - 16px;
+                            height: self.preferred-height;
+                            spacing: 0px;
+
+                            if root.notify-feeds.length == 0: Text {
+                                height: 44px;
+                                text: "还没有订阅源可选";
+                                font-size: 12.5px;
+                                color: Palette.text-muted;
+                                vertical-alignment: center;
+                            }
+                            for feed in root.notify-feeds: Rectangle {
+                                height: 46px;
+                                background: #00000000;
+
+                                Image {
+                                    x: 6px;
+                                    y: 11px;
+                                    width: 24px;
+                                    height: 24px;
+                                    source: feed.icon;
+                                }
+                                Text {
+                                    x: 40px;
+                                    y: 0;
+                                    width: parent.width - 84px;
+                                    height: 46px;
+                                    text: feed.title;
+                                    font-size: 14px;
+                                    color: Palette.text;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                                Rectangle {
+                                    x: parent.width - 32px;
+                                    y: 13px;
+                                    width: 22px;
+                                    height: 22px;
+                                    border-radius: 6px;
+                                    border-width: 1.4px;
+                                    border-color: feed.checked ? Palette.accent : Palette.divider;
+                                    background: feed.checked ? Palette.accent : #00000000;
+
+                                    if feed.checked: CheckIcon {
+                                        x: 3px;
+                                        y: 3px;
+                                        width: 16px;
+                                        height: 16px;
+                                        tint: #FFFFFF;
+                                    }
+                                }
+                                TouchArea {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    clicked => {
+                                        root.action("notify-feed-toggle", "" + feed.id);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    ToggleLine {
+                        title: "免打扰时段";
+                        desc: "时段内不发送通知；到点后不补发积压通知。";
+                        checked: root.settings.dnd-enabled;
+                        changed(value) => {
+                            root.action("dnd-enabled", value ? "1" : "0");
+                        }
+                    }
+                    if root.settings.dnd-enabled: VerticalLayout {
+                        width: parent.width;
+                        spacing: 8px;
+
+                        TimeAdjustRow {
+                            label: "开始时间";
+                            value: root.settings.dnd-start;
+                            adjust(delta) => {
+                                root.action("dnd-start-adjust", "" + delta);
+                            }
+                        }
+                        TimeAdjustRow {
+                            label: "结束时间";
+                            value: root.settings.dnd-end;
+                            adjust(delta) => {
+                                root.action("dnd-end-adjust", "" + delta);
+                            }
+                        }
+                        Text {
+                            width: parent.width;
+                            height: self.preferred-height;
+                            text: "按 30 分钟调整；开始与结束相同视为不启用静音，跨午夜时段按跨天处理。";
+                            font-size: 12px;
+                            color: Palette.text-muted;
+                            wrap: word-wrap;
+                            line-height-factor: 1.35;
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width;
+                    height: 108px;
+                    border-radius: 14px;
+                    background: Palette.surface;
+
+                    Text {
+                        x: 16px;
+                        y: 16px;
+                        width: parent.width - 32px;
+                        height: 20px;
+                        text: "系统通知权限";
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: Palette.text;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        x: 16px;
+                        y: 42px;
+                        width: parent.width - 32px;
+                        height: 18px;
+                        text: "当前状态：" + root.settings.notification-permission;
+                        font-size: 12.5px;
+                        color: root.settings.notification-permission == "已允许" ? Palette.success : Palette.text-secondary;
+                        vertical-alignment: center;
+                    }
+                    SecondaryButton {
+                        x: 16px;
+                        y: 66px;
+                        width: 168px;
+                        height: 34px;
+                        text: "打开系统通知设置";
+                        clicked => {
+                            root.action("open-notification-settings", "");
+                        }
+                    }
+                }
+
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "后台检查频率复用「同步与刷新」；仅 Wi-Fi 自动同步开启时，移动网络下通知会延后。Android 后台限制可能延迟通知，系统权限未允许时不会假装通知可用。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+            }
+        }
+    }
+
+    // ===== Feed management =====
+    if root.page == 4: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "订阅源管理";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+        Rectangle {
+            x: parent.width - 54px;
+            y: 10px;
+            width: 36px;
+            height: 36px;
+            border-radius: 18px;
+            background: Palette.accent-soft;
+
+            PlusIcon {
+                x: 9px;
+                y: 9px;
+                width: 18px;
+                height: 18px;
+                tint: Palette.accent;
+            }
+            TouchArea {
+                width: parent.width;
+                height: parent.height;
+                clicked => {
+                    root.action("open-add-feed", "");
+                }
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 8px;
+
+                if root.message != "": MessageBanner {
+                    text: root.message;
+                    error: root.message-error;
+                }
+
+                if root.feeds.length == 0: Rectangle {
+                    width: parent.width;
+                    height: 120px;
+                    border-radius: 14px;
+                    background: Palette.surface;
+
+                    Text {
+                        x: 16px;
+                        y: 44px;
+                        width: parent.width - 32px;
+                        text: "还没有订阅源，点右上角 + 添加。";
+                        font-size: 13.5px;
+                        color: Palette.text-secondary;
+                        horizontal-alignment: center;
+                    }
+                }
+
+                for row in root.feed-manage-rows: Rectangle {
+                    height: row.kind == 0 ? 34px : 56px;
+                    background: #00000000;
+
+                    if row.kind == 0: Text {
+                        x: 0;
+                        y: 0;
+                        width: parent.width;
+                        height: 34px;
+                        text: row.title + " · " + row.count;
+                        font-size: 12.5px;
+                        font-weight: 500;
+                        color: Palette.text-muted;
+                        vertical-alignment: bottom;
+                    }
+                    if row.kind == 1: Rectangle {
+                        x: 0;
+                        y: 7px;
+                        width: 42px;
+                        height: 42px;
+                        border-radius: 12px;
+                        background: Palette.surface;
+                    }
+                    if row.kind == 1: Image {
+                        x: 9px;
+                        y: 16px;
+                        width: 24px;
+                        height: 24px;
+                        source: row.icon;
+                    }
+                    if row.kind == 1: Text {
+                        x: 52px;
+                        y: 0;
+                        width: parent.width - 52px - 90px;
+                        height: 56px;
+                        text: row.title;
+                        font-size: 15px;
+                        color: Palette.text;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    if row.kind == 1 && row.count > 0: Text {
+                        x: parent.width - 54px;
+                        y: 0;
+                        width: 32px;
+                        height: 56px;
+                        text: "" + row.count;
+                        font-size: 12px;
+                        color: Palette.text-secondary;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                    }
+                    if row.kind == 1: ChevronRightIcon {
+                        x: parent.width - 24px;
+                        y: 19px;
+                    }
+                    if row.kind == 1: TouchArea {
+                        width: parent.width;
+                        height: parent.height;
+                        clicked => {
+                            root.action("feed-open", "" + row.id);
+                        }
+                    }
+                }
+
+                Rectangle { height: 8px; background: #00000000; }
+                SecondaryButton {
+                    width: parent.width;
+                    height: 44px;
+                    text: "管理分类";
+                    clicked => {
+                        root.action("open-categories", "");
+                    }
+                }
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "添加、改名、换分类、刷新与移除都由 Miniflux 完成并同步到网页版；手机不直接抓取源站。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+            }
+        }
+    }
+
+    // ===== Edit feed =====
+    if root.page == 5: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "编辑订阅源";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 10px;
+
+                if root.message != "": MessageBanner {
+                    text: root.message;
+                    error: root.message-error;
+                }
+
+                Text {
+                    height: self.preferred-height;
+                    text: "订阅地址";
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Palette.text-secondary;
+                }
+                Rectangle {
+                    width: parent.width;
+                    height: url-text.preferred-height + 26px;
+                    border-radius: 12px;
+                    background: Palette.surface;
+
+                    url-text := Text {
+                        x: 14px;
+                        y: 13px;
+                        width: parent.width - 28px;
+                        height: self.preferred-height;
+                        text: root.feed-url;
+                        font-size: 12px;
+                        color: Palette.text-secondary;
+                        wrap: word-wrap;
+                        line-height-factor: 1.35;
+                    }
+                }
+
+                Text {
+                    height: self.preferred-height;
+                    text: "名称";
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Palette.text-secondary;
+                }
+                TextField {
+                    text <=> root.feed-title-draft;
+                    placeholder: "订阅源名称";
+                    enabled: !root.busy;
+                }
+
+                Text {
+                    height: self.preferred-height;
+                    text: "分类";
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Palette.text-secondary;
+                }
+                if root.categories.length == 0: Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "暂无分类，请先到「管理分类」创建。";
+                    font-size: 12.5px;
+                    color: Palette.danger;
+                }
+                for cat in root.categories: CategoryPickRow {
+                    title: cat.title;
+                    selected: root.feed-category-draft == cat.id;
+                    picked => {
+                        root.feed-category-draft = cat.id;
+                    }
+                }
+
+                Rectangle { height: 6px; background: #00000000; }
+                PrimaryButton {
+                    text: "保存更改";
+                    busy: root.busy;
+                    enabled: root.feed-title-draft != "" && root.feed-category-draft > 0 && !root.busy;
+                    clicked => {
+                        root.action("feed-save", "");
+                    }
+                }
+                SecondaryButton {
+                    width: parent.width;
+                    text: "刷新此订阅源";
+                    busy: root.busy;
+                    enabled: !root.busy;
+                    clicked => {
+                        root.action("feed-refresh", "" + root.selected-feed-id);
+                    }
+                }
+                SecondaryButton {
+                    width: parent.width;
+                    text: "移除订阅";
+                    danger: true;
+                    enabled: !root.busy;
+                    clicked => {
+                        root.remove-feed-confirm = true;
+                    }
+                }
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "「刷新此订阅源」让 Miniflux 立即抓取该源，可能同步等待数秒，但不保证立刻出现新文章。「移除订阅」会级联删除该源下的文章和附件（包括已收藏的文章），并同步到网页版。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+            }
+        }
+    }
+
+    // ===== Add feed =====
+    if root.page == 6: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "添加订阅";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 10px;
+
+                if root.message != "": MessageBanner {
+                    text: root.message;
+                    error: root.message-error;
+                }
+
+                SegmentedTwo {
+                    first: "RSS / Atom";
+                    second: "RSSHub";
+                    selected: root.add-mode;
+                    changed(value) => {
+                        root.add-mode = value;
+                    }
+                }
+
+                if root.add-mode == 0: VerticalLayout {
+                    width: parent.width;
+                    spacing: 8px;
+
+                    Text {
+                        height: self.preferred-height;
+                        text: "订阅地址";
+                        font-size: 13px;
+                        font-weight: 600;
+                        color: Palette.text-secondary;
+                    }
+                    TextField {
+                        text <=> root.add-url;
+                        placeholder: "https://example.com/feed.xml";
+                        enabled: !root.busy;
+                    }
+                    Text {
+                        width: parent.width;
+                        height: self.preferred-height;
+                        text: "以 http(s) 开头。由 Miniflux 抓取，默认最长约 20 秒；重复地址会提示已订阅，抓取或解析失败会保留输入。";
+                        font-size: 12px;
+                        color: Palette.text-muted;
+                        wrap: word-wrap;
+                        line-height-factor: 1.35;
+                    }
+                }
+
+                if root.add-mode == 1: VerticalLayout {
+                    width: parent.width;
+                    spacing: 8px;
+
+                    Text {
+                        height: self.preferred-height;
+                        text: "常用路由";
+                        font-size: 13px;
+                        font-weight: 600;
+                        color: Palette.text-secondary;
+                    }
+                    for preset[idx] in root.rsshub-presets: Rectangle {
+                        height: 64px;
+                        border-radius: 12px;
+                        background: (preset.added || !(idx == root.rsshub-preset && root.add-rsshub-route == "")) ? Palette.surface : Palette.accent-soft;
+
+                        Text {
+                            x: 14px;
+                            y: 9px;
+                            width: parent.width - 100px;
+                            height: 22px;
+                            text: preset.name;
+                            font-size: 14px;
+                            font-weight: 600;
+                            color: preset.added ? Palette.text-muted : Palette.text;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            x: 14px;
+                            y: 34px;
+                            width: parent.width - 100px;
+                            height: 18px;
+                            text: preset.route + " · " + preset.description;
+                            font-size: 11.5px;
+                            color: Palette.text-muted;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Text {
+                            x: parent.width - 78px;
+                            y: 0;
+                            width: 64px;
+                            height: 64px;
+                            text: preset.added ? "已添加" : (idx == root.rsshub-preset && root.add-rsshub-route == "" ? "已选择" : "");
+                            font-size: 11.5px;
+                            font-weight: 600;
+                            color: preset.added ? Palette.text-muted : Palette.accent;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                        }
+                        if !preset.added: TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            clicked => {
+                                root.rsshub-preset = idx;
+                                root.add-rsshub-route = "";
+                            }
+                        }
+                    }
+                    Text {
+                        height: self.preferred-height;
+                        text: "自定义路由";
+                        font-size: 13px;
+                        font-weight: 600;
+                        color: Palette.text-secondary;
+                    }
+                    TextField {
+                        text <=> root.add-rsshub-route;
+                        placeholder: "/example/route";
+                        enabled: !root.busy;
+                    }
+                    Text {
+                        width: parent.width;
+                        height: self.preferred-height;
+                        text: "路由必须以 / 开头；客户端只展示路由，内部基础地址由当前部署固定配置，不显示在界面上。填写自定义路由后优先于上面的预设。";
+                        font-size: 12px;
+                        color: Palette.text-muted;
+                        wrap: word-wrap;
+                        line-height-factor: 1.35;
+                    }
+                }
+
+                Text {
+                    height: self.preferred-height;
+                    text: "归入分类";
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Palette.text-secondary;
+                }
+                if root.categories.length == 0: Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "暂无分类，请先在「管理分类」创建至少一个分类。";
+                    font-size: 12.5px;
+                    color: Palette.danger;
+                }
+                for cat in root.categories: CategoryPickRow {
+                    title: cat.title;
+                    selected: root.add-category-id == cat.id;
+                    picked => {
+                        root.add-category-id = cat.id;
+                    }
+                }
+
+                Rectangle { height: 6px; background: #00000000; }
+                PrimaryButton {
+                    text: root.add-mode == 0 ? "添加订阅" : "添加 RSSHub 订阅";
+                    busy: root.busy;
+                    enabled: !root.busy && root.add-category-id > 0 && (root.add-mode == 0 ? root.add-url != "" : (root.add-rsshub-route != "" || root.rsshub-preset >= 0));
+                    clicked => {
+                        root.action(root.add-mode == 0 ? "add-rss" : "add-rsshub", "");
+                    }
+                }
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "提交期间按钮进入等待态；成功返回订阅源列表并刷新数量，失败留在本页并保留输入。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+            }
+        }
+    }
+
+    // ===== Categories =====
+    if root.page == 7: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "管理分类";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 10px;
+
+                if root.message != "": MessageBanner {
+                    text: root.message;
+                    error: root.message-error;
+                }
+
+                Text {
+                    height: 26px;
+                    text: "新建分类";
+                    font-size: 12.5px;
+                    font-weight: 500;
+                    color: Palette.text-muted;
+                    vertical-alignment: bottom;
+                }
+                TextField {
+                    text <=> root.category-new-title;
+                    placeholder: "分类名称";
+                    enabled: !root.busy;
+                }
+                PrimaryButton {
+                    text: "新建分类";
+                    busy: root.busy;
+                    enabled: root.category-new-title != "" && !root.busy;
+                    clicked => {
+                        root.action("category-create", "");
+                    }
+                }
+
+                Text {
+                    height: 34px;
+                    text: "现有分类";
+                    font-size: 12.5px;
+                    font-weight: 500;
+                    color: Palette.text-muted;
+                    vertical-alignment: bottom;
+                }
+                for cat in root.categories: Rectangle {
+                    height: 50px;
+                    border-radius: 12px;
+                    background: root.category-selected-id == cat.id ? Palette.accent-soft : Palette.surface;
+
+                    Text {
+                        x: 14px;
+                        y: 0;
+                        width: parent.width - 110px;
+                        height: 50px;
+                        text: cat.title;
+                        font-size: 14.5px;
+                        font-weight: root.category-selected-id == cat.id ? 600 : 400;
+                        color: root.category-selected-id == cat.id ? Palette.accent : Palette.text;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Text {
+                        x: parent.width - 100px;
+                        y: 0;
+                        width: 84px;
+                        height: 50px;
+                        text: cat.feed-count + " 个订阅源";
+                        font-size: 11.5px;
+                        color: Palette.text-muted;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        width: parent.width;
+                        height: parent.height;
+                        clicked => {
+                            root.action("category-select", "" + cat.id);
+                        }
+                    }
+                }
+
+                if root.category-selected-id > 0: VerticalLayout {
+                    width: parent.width;
+                    spacing: 8px;
+
+                    Text {
+                        height: 24px;
+                        text: "选中分类：" + root.category-rename-draft;
+                        font-size: 12.5px;
+                        font-weight: 600;
+                        color: Palette.text-secondary;
+                        vertical-alignment: bottom;
+                    }
+                    TextField {
+                        text <=> root.category-rename-draft;
+                        placeholder: "分类名称";
+                        enabled: !root.busy;
+                    }
+                    SecondaryButton {
+                        width: parent.width;
+                        text: "保存名称";
+                        enabled: !root.busy;
+                        clicked => {
+                            root.action("category-save", "");
+                        }
+                    }
+                    SecondaryButton {
+                        width: parent.width;
+                        text: "删除分类";
+                        danger: true;
+                        enabled: root.category-delete-enabled && !root.busy;
+                        clicked => {
+                            root.delete-category-confirm = true;
+                        }
+                    }
+                    if !root.category-delete-enabled: Text {
+                        width: parent.width;
+                        height: self.preferred-height;
+                        text: root.category-selected-feed-count > 0
+                            ? "该分类下还有 " + root.category-selected-feed-count + " 个订阅源，请先移动或移除它们；或至少保留一个分类。"
+                            : "至少保留一个分类，无法删除最后一个分类。";
+                        font-size: 12px;
+                        color: Palette.danger;
+                        wrap: word-wrap;
+                        line-height-factor: 1.35;
+                    }
+                }
+
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "分类标题不能为空，且不区分大小写唯一。Miniflux 删除分类会级联删除其下订阅源及文章，因此这里只允许删除空分类；删除与改名都会同步到网页版。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+            }
+        }
+    }
+
+    // ===== Sync =====
+    if root.page == 8: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "同步与刷新";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 12px;
+
+                if root.message != "": MessageBanner {
+                    text: root.message;
+                    error: root.message-error;
+                }
+
+                ToggleLine {
+                    title: "自动同步";
+                    desc: "打开应用、回到前台以及到达频率时从 Miniflux 拉取。";
+                    checked: root.settings.sync-enabled;
+                    changed(value) => {
+                        root.action("sync-enabled", value ? "1" : "0");
+                    }
+                }
+
+                if root.settings.sync-enabled: VerticalLayout {
+                    width: parent.width;
+                    spacing: 8px;
+
+                    Text {
+                        height: self.preferred-height;
+                        text: "同步频率";
+                        font-size: 13px;
+                        font-weight: 600;
+                        color: Palette.text-secondary;
+                    }
+                    ChoiceBar {
+                        options: ["每 15 分钟", "每 30 分钟", "每 1 小时", "每 3 小时"];
+                        selected: root.settings.sync-interval;
+                        changed(value) => {
+                            root.action("sync-interval", "" + value);
+                        }
+                    }
+                }
+
+                ToggleLine {
+                    title: "仅 Wi-Fi 下自动同步";
+                    desc: "移动网络下跳过自动同步；手动「立即同步」仍然可用。";
+                    checked: root.settings.wifi-only-sync;
+                    changed(value) => {
+                        root.action("wifi-only-sync", value ? "1" : "0");
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width;
+                    height: 96px;
+                    border-radius: 14px;
+                    background: Palette.surface;
+
+                    Text {
+                        x: 16px;
+                        y: 14px;
+                        width: parent.width - 32px;
+                        height: 20px;
+                        text: "上次同步：" + root.settings.last-sync;
+                        font-size: 12.5px;
+                        color: Palette.text-secondary;
+                        vertical-alignment: center;
+                    }
+                    PrimaryButton {
+                        x: 16px;
+                        y: 42px;
+                        width: parent.width - 32px;
+                        height: 42px;
+                        text: "立即同步";
+                        busy: root.busy;
+                        enabled: !root.busy;
+                        clicked => {
+                            root.action("sync-now", "");
+                        }
+                    }
+                }
+
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "同步是手机从 Miniflux 拉取最新条目、订阅源与计数；刷新是让 Miniflux 去抓取远程订阅源，在「订阅源管理」中单源触发。本页不提供「刷新全部」，服务端抓取调度不由手机同步频率控制。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "自动同步关闭时，一级页显示「仅手动」；401 会停止自动请求并指向更换令牌。后台频率受 Android 限制，实际行为以真机验证为准。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+            }
+        }
+    }
+
+    // ===== Offline and cache =====
+    if root.page == 9: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "离线与缓存";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 12px;
+
+                if root.message != "": MessageBanner {
+                    text: root.message;
+                    error: root.message-error;
+                }
+
+                ToggleLine {
+                    title: "离线阅读";
+                    desc: "开启后保留最近一次列表、打开过的文章与图片，断网时仍可查看。";
+                    checked: root.settings.offline-enabled;
+                    changed(value) => {
+                        root.action("offline-enabled", value ? "1" : "0");
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width;
+                    height: 122px;
+                    border-radius: 14px;
+                    background: Palette.surface;
+
+                    Text {
+                        x: 16px;
+                        y: 14px;
+                        width: parent.width - 32px;
+                        height: 20px;
+                        text: "已用缓存";
+                        font-size: 13px;
+                        font-weight: 600;
+                        color: Palette.text;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        x: 16px;
+                        y: 44px;
+                        width: parent.width - 32px;
+                        height: 20px;
+                        text: "占用大小    " + root.settings.cache-size;
+                        font-size: 12.5px;
+                        color: Palette.text-secondary;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        x: 16px;
+                        y: 68px;
+                        width: parent.width - 32px;
+                        height: 20px;
+                        text: "文章 " + root.settings.cache-entries + " 篇 · 图片 " + root.settings.cache-images + " 张";
+                        font-size: 12.5px;
+                        color: Palette.text-secondary;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        x: 16px;
+                        y: 92px;
+                        width: parent.width - 32px;
+                        height: 18px;
+                        text: "包含最近列表、正文快照、缩略图、图集图片与图标";
+                        font-size: 11px;
+                        color: Palette.text-muted;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Text {
+                    height: self.preferred-height;
+                    text: "缓存上限";
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: Palette.text-secondary;
+                }
+                ChoiceBar {
+                    options: ["200 MB", "500 MB", "1 GB", "不限"];
+                    selected: root.settings.cache-limit-mb;
+                    changed(value) => {
+                        root.action("cache-limit", "" + value);
+                    }
+                }
+
+                SecondaryButton {
+                    width: parent.width;
+                    text: "清除缓存";
+                    danger: true;
+                    enabled: !root.busy;
+                    clicked => {
+                        root.clear-cache-confirm = true;
+                    }
+                }
+
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "超出上限后自动清理最早缓存的内容。清除缓存只删除本机文章与图片缓存，不清除账号、订阅、已读、收藏或设备偏好；清除后下次打开需要重新联网获取。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+            }
+        }
+    }
+
+    // ===== Import and export =====
+    if root.page == 10: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "导入与导出";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 28px;
+                spacing: 10px;
+
+                if root.message != "": MessageBanner {
+                    text: root.message;
+                    error: root.message-error;
+                }
+
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "阅读与收藏保存在 Miniflux 账号里，换机后用同一账号恢复；OPML 只迁移订阅源。";
+                    font-size: 12.5px;
+                    color: Palette.text-secondary;
+                    wrap: word-wrap;
+                    line-height-factor: 1.35;
+                }
+
+                Text {
+                    height: 28px;
+                    text: "导出 OPML";
+                    font-size: 12.5px;
+                    font-weight: 500;
+                    color: Palette.text-muted;
+                    vertical-alignment: bottom;
+                }
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "从 Miniflux 获取 OPML 2.0 XML，包含全部订阅源（含禁用源）与分类；不包含条目、已读、收藏、账号设置、源站认证信息或客户端令牌。";
+                    font-size: 12px;
+                    color: Palette.text-secondary;
+                    wrap: word-wrap;
+                    line-height-factor: 1.35;
+                }
+                PrimaryButton {
+                    text: "导出并分享 OPML";
+                    busy: root.busy;
+                    enabled: !root.busy;
+                    clicked => {
+                        root.action("opml-export", "");
+                    }
+                }
+
+                Text {
+                    height: 34px;
+                    text: "导入 OPML";
+                    font-size: 12.5px;
+                    font-weight: 500;
+                    color: Palette.text-muted;
+                    vertical-alignment: bottom;
+                }
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "选择或粘贴 .opml 文件内容；本构建先提供粘贴方式（文件选择器待接入）。导入会向当前 Miniflux 账号添加订阅，已存在相同 feed_url 的订阅会跳过，分类按标题复用或自动创建。";
+                    font-size: 12px;
+                    color: Palette.text-secondary;
+                    wrap: word-wrap;
+                    line-height-factor: 1.35;
+                }
+                TextField {
+                    text <=> root.opml-text;
+                    placeholder: "粘贴 OPML XML 内容（以 <?xml 或 <opml 开头）";
+                    multiline: true;
+                    enabled: !root.busy;
+                }
+                PrimaryButton {
+                    text: "导入 OPML";
+                    busy: root.busy;
+                    enabled: root.opml-text != "" && !root.busy;
+                    clicked => {
+                        root.import-confirm = true;
+                    }
+                }
+
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "导入不是事务：若中断，之前已创建的分类和订阅会保留，请刷新列表确认，不要当作完全失败或完全成功。导入完成后会刷新订阅源与数量，不删除现有订阅源，也不会改变已读或收藏。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+            }
+        }
+    }
+
+    // ===== About =====
+    if root.page == 11: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.bg;
+
+        SettingsHeader {
+            title: "关于 Fokus";
+            show-back: true;
+            back => {
+                root.back();
+            }
+        }
+
+        ScrollView {
+            x: 0;
+            y: 57px;
+            width: parent.width;
+            height: parent.height - 57px;
+
+            VerticalLayout {
+                width: parent.width;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 18px;
+                padding-bottom: 28px;
+                spacing: 10px;
+
+                if root.message != "": MessageBanner {
+                    text: root.message;
+                    error: root.message-error;
+                }
+
+                HorizontalLayout {
+                    width: parent.width;
+                    height: 44px;
+                    spacing: 0px;
+
+                    Text {
+                        text: "Fokus";
+                        font-size: 34px;
+                        font-weight: 700;
+                        color: Palette.text;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: ".";
+                        font-size: 34px;
+                        font-weight: 700;
+                        color: Palette.accent;
+                        vertical-alignment: center;
+                    }
+                }
+                Text {
+                    text: "把注意力留给真正重要的事";
+                    font-size: 13.5px;
+                    color: Palette.text-muted;
+                }
+                Rectangle {
+                    width: 86px;
+                    height: 26px;
+                    border-radius: 13px;
+                    background: Palette.accent-soft;
+
+                    Text {
+                        x: 0;
+                        y: 0;
+                        width: parent.width;
+                        height: parent.height;
+                        text: "版本 " + root.settings.version;
+                        font-size: 11.5px;
+                        font-weight: 600;
+                        color: Palette.accent;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Text {
+                    height: 30px;
+                    text: "隐私与凭据";
+                    font-size: 12.5px;
+                    font-weight: 500;
+                    color: Palette.text-muted;
+                    vertical-alignment: bottom;
+                }
+                Rectangle {
+                    width: parent.width;
+                    height: privacy-list.height + 24px;
+                    border-radius: 14px;
+                    background: Palette.surface;
+
+                    privacy-list := VerticalLayout {
+                        x: 16px;
+                        y: 12px;
+                        width: parent.width - 32px;
+                        height: self.preferred-height;
+                        spacing: 9px;
+
+                        Text {
+                            width: parent.width;
+                            height: self.preferred-height;
+                            text: "· 令牌只保存在本机，只会发往你配置的 Miniflux 地址；不会写入日志、截图或反馈内容。";
+                            font-size: 12px;
+                            color: Palette.text-secondary;
+                            wrap: word-wrap;
+                            line-height-factor: 1.35;
+                        }
+                        Text {
+                            width: parent.width;
+                            height: self.preferred-height;
+                            text: "· 外部图片、视频与原文走无凭据通道，不携带 Miniflux 令牌；HTTPS 证书校验失败即终止。";
+                            font-size: 12px;
+                            color: Palette.text-secondary;
+                            wrap: word-wrap;
+                            line-height-factor: 1.35;
+                        }
+                        Text {
+                            width: parent.width;
+                            height: self.preferred-height;
+                            text: "· 已读与收藏同步到 Miniflux 网页版；外观、通知、阅读偏好与缓存只保存在本机。";
+                            font-size: 12px;
+                            color: Palette.text-secondary;
+                            wrap: word-wrap;
+                            line-height-factor: 1.35;
+                        }
+                        Text {
+                            width: parent.width;
+                            height: self.preferred-height;
+                            text: "· 无统计、无广告、无第三方追踪；应用只访问你配置的 Miniflux、外部图片/原文以及可选邮件应用。";
+                            font-size: 12px;
+                            color: Palette.text-secondary;
+                            wrap: word-wrap;
+                            line-height-factor: 1.35;
+                        }
+                        Text {
+                            width: parent.width;
+                            height: self.preferred-height;
+                            text: "· 退出登录会清除本机令牌与该账号缓存；清除缓存只删除本机文章与图片，不影响账号、订阅、已读、收藏或设备偏好。";
+                            font-size: 12px;
+                            color: Palette.text-secondary;
+                            wrap: word-wrap;
+                            line-height-factor: 1.35;
+                        }
+                    }
+                }
+
+                Text {
+                    height: 30px;
+                    text: "开源许可";
+                    font-size: 12.5px;
+                    font-weight: 500;
+                    color: Palette.text-muted;
+                    vertical-alignment: bottom;
+                }
+                Rectangle {
+                    width: parent.width;
+                    height: license-list.height + 24px;
+                    border-radius: 14px;
+                    background: Palette.surface;
+
+                    license-list := VerticalLayout {
+                        x: 16px;
+                        y: 12px;
+                        width: parent.width - 32px;
+                        height: self.preferred-height;
+                        spacing: 8px;
+
+                        Text {
+                            width: parent.width;
+                            height: self.preferred-height;
+                            text: "· 客户端：Rust 及 crates.io 依赖（reqwest/rustls、Slint、scraper、image 等）；完整版本与许可见仓库的 app/THIRD_PARTY_NOTICES.md，并随 APK assets 打包。";
+                            font-size: 12px;
+                            color: Palette.text-secondary;
+                            wrap: word-wrap;
+                            line-height-factor: 1.35;
+                        }
+                        Text {
+                            width: parent.width;
+                            height: self.preferred-height;
+                            text: "· 界面与运行时：Slint 1.19.1。Slint 许可路线随发布方式确认（GPL-3.0-only / Royalty-free / Software license，D08 待定），本构建未最终确定。";
+                            font-size: 12px;
+                            color: Palette.text-secondary;
+                            wrap: word-wrap;
+                            line-height-factor: 1.35;
+                        }
+                        Text {
+                            width: parent.width;
+                            height: self.preferred-height;
+                            text: "· 字体：Noto Sans SC（SIL Open Font License 1.1），随应用内置；许可证见仓库 ui/fonts/OFL.txt。";
+                            font-size: 12px;
+                            color: Palette.text-secondary;
+                            wrap: word-wrap;
+                            line-height-factor: 1.35;
+                        }
+                        Text {
+                            width: parent.width;
+                            height: self.preferred-height;
+                            text: "· 服务端 Miniflux 为独立开源项目，Fokus 只通过其 HTTPS API 通信，不包含其代码。";
+                            font-size: 12px;
+                            color: Palette.text-secondary;
+                            wrap: word-wrap;
+                            line-height-factor: 1.35;
+                        }
+                    }
+                }
+
+                Text {
+                    height: 30px;
+                    text: "反馈与建议";
+                    font-size: 12.5px;
+                    font-weight: 500;
+                    color: Palette.text-muted;
+                    vertical-alignment: bottom;
+                }
+                Rectangle {
+                    width: parent.width;
+                    height: 96px;
+                    border-radius: 14px;
+                    background: Palette.surface;
+
+                    Text {
+                        x: 16px;
+                        y: 14px;
+                        width: parent.width - 32px;
+                        height: 20px;
+                        text: "反馈邮箱：" + root.feedback-email;
+                        font-size: 12.5px;
+                        color: Palette.text-secondary;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    SecondaryButton {
+                        x: 16px;
+                        y: 44px;
+                        width: 168px;
+                        height: 38px;
+                        text: "用邮件反馈";
+                        clicked => {
+                            root.feedback-open = true;
+                        }
+                    }
+                }
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "通过系统邮件应用打开写信页，不接入后端、不自动发送；不会附带令牌、订阅地址、阅读记录或缓存内容。没有邮件应用时会复制反馈内容供手动发送。";
+                    font-size: 11.5px;
+                    color: Palette.text-muted;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+                Text {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    text: "Fokus " + root.settings.version + " · 本版不含自动更新";
+                    font-size: 11px;
+                    color: Palette.text-muted;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+    }
+
+    // ===== Confirm sheets =====
+    if root.remove-feed-confirm: ConfirmSheet {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        title: "移除订阅？";
+        body: "将移除「" + root.feed-title-draft + "」及其全部文章和附件（包括已收藏的文章），并同步到 Miniflux 网页版，无法撤销。";
+        confirm-label: "移除订阅";
+        cancel => {
+            root.remove-feed-confirm = false;
+        }
+        confirm => {
+            root.remove-feed-confirm = false;
+            root.action("feed-remove", "" + root.selected-feed-id);
+        }
+    }
+    if root.delete-category-confirm: ConfirmSheet {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        title: "删除分类？";
+        body: "将删除分类「" + root.category-rename-draft + "」。仅空分类可删除，删除后无法撤销。";
+        confirm-label: "删除分类";
+        cancel => {
+            root.delete-category-confirm = false;
+        }
+        confirm => {
+            root.delete-category-confirm = false;
+            root.action("category-delete", "" + root.category-selected-id);
+        }
+    }
+    if root.clear-cache-confirm: ConfirmSheet {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        title: "清除缓存？";
+        body: "将清除本机文章与图片缓存；账号、订阅、已读、收藏与设备偏好不受影响。清除后下次打开需要重新联网获取。";
+        confirm-label: "清除缓存";
+        cancel => {
+            root.clear-cache-confirm = false;
+        }
+        confirm => {
+            root.clear-cache-confirm = false;
+            root.action("clear-cache", "");
+        }
+    }
+    if root.import-confirm: ConfirmSheet {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        title: "导入 OPML？";
+        body: "将把 OPML 中的订阅源导入当前 Miniflux 账号；已存在的相同地址会跳过。导入不是事务：若中断，已创建的分类与订阅会保留，请刷新列表确认。";
+        confirm-label: "导入";
+        danger: false;
+        cancel => {
+            root.import-confirm = false;
+        }
+        confirm => {
+            root.import-confirm = false;
+            root.action("opml-import", "");
+        }
+    }
+
+    // Feedback bottom sheet.
+    if root.feedback-open: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.scrim;
+
+        TouchArea {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height - 392px;
+            clicked => {
+                root.feedback-open = false;
+            }
+        }
+        Rectangle {
+            x: 16px;
+            y: parent.height - 384px;
+            width: parent.width - 32px;
+            height: 372px;
+            border-radius: 18px;
+            background: Palette.surface;
+
+            Text {
+                x: 18px;
+                y: 16px;
+                width: parent.width - 36px;
+                height: 24px;
+                text: "反馈与建议";
+                font-size: 17px;
+                font-weight: 700;
+                color: Palette.text;
+                vertical-alignment: center;
+            }
+            Text {
+                x: 18px;
+                y: 46px;
+                width: parent.width - 36px;
+                height: 18px;
+                text: "收件人：" + root.feedback-email;
+                font-size: 12px;
+                color: Palette.text-secondary;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            TextField {
+                x: 18px;
+                y: 74px;
+                width: parent.width - 36px;
+                height: 112px;
+                text <=> root.feedback-text;
+                placeholder: "写下你的问题、建议或想法…";
+                multiline: true;
+                enabled: !root.busy;
+            }
+            Text {
+                x: 18px;
+                y: 194px;
+                width: parent.width - 36px;
+                height: self.preferred-height;
+                text: "会附带应用版本" + (root.settings.version != "" ? "与设备型号" : "") + "；不附带令牌、订阅地址、阅读记录、缓存或截图。";
+                font-size: 11px;
+                color: Palette.text-muted;
+                wrap: word-wrap;
+                line-height-factor: 1.3;
+            }
+            PrimaryButton {
+                x: 18px;
+                y: 254px;
+                width: parent.width - 36px;
+                height: 44px;
+                text: "用邮件发送";
+                busy: root.busy;
+                enabled: !root.busy;
+                clicked => {
+                    root.action("feedback-send", "");
+                }
+            }
+            SecondaryButton {
+                x: (parent.width - 110px) / 2;
+                y: 308px;
+                width: 110px;
+                height: 40px;
+                text: "取消";
+                clicked => {
+                    root.feedback-open = false;
+                }
+            }
+        }
+    }
+
+    // Logout confirmation overlay.
+    if root.logout-confirm: Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.scrim;
+
+        Rectangle {
+            x: 20px;
+            y: parent.height - 236px;
+            width: parent.width - 40px;
+            height: 212px;
+            border-radius: 18px;
+            background: Palette.surface;
+
+            Text {
+                x: 18px;
+                y: 18px;
+                width: parent.width - 36px;
+                height: self.preferred-height;
+                text: "退出登录？";
+                font-size: 17px;
+                font-weight: 700;
+                color: Palette.text;
+            }
+            Text {
+                x: 18px;
+                y: 52px;
+                width: parent.width - 36px;
+                height: self.preferred-height;
+                text: "将清除本机令牌、该账号缓存与阅读位置；Miniflux 上的订阅、已读与收藏不会改变。设备偏好保留。";
+                font-size: 12.5px;
+                color: Palette.text-secondary;
+                wrap: word-wrap;
+                line-height-factor: 1.35;
+            }
+            SecondaryButton {
+                x: 18px;
+                y: 138px;
+                width: (parent.width - 46px) / 2;
+                height: 44px;
+                text: "取消";
+                clicked => {
+                    root.logout-confirm = false;
+                }
+            }
+            SecondaryButton {
+                x: parent.width / 2 + 5px;
+                y: 138px;
+                width: (parent.width - 46px) / 2;
+                height: 44px;
+                text: "退出登录";
+                danger: true;
+                clicked => {
+                    root.logout-confirm = false;
+                    root.action("logout", "");
+                }
+            }
+        }
+        TouchArea {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height - 236px;
+            clicked => {
+                root.logout-confirm = false;
+            }
+        }
+    }
+}

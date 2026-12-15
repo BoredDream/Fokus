@@ -1,0 +1,257 @@
+// Small shared form controls.
+
+import { Palette } from "theme.slint";
+
+export component TextField inherits Rectangle {
+    in-out property <string> text: "";
+    in property <string> placeholder: "";
+    in property <bool> password: false;
+    in property <bool> enabled: true;
+    in property <bool> multiline: false;
+    in property <length> input-font-size: 16px;
+
+    height: root.multiline ? 112px : 48px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: Palette.divider;
+    background: Palette.surface;
+
+    input := TextInput {
+        x: 14px;
+        y: root.multiline ? 12px : 0;
+        width: parent.width - 28px;
+        height: parent.height - (root.multiline ? 24px : 0px);
+        text <=> root.text;
+        font-size: root.input-font-size;
+        color: Palette.text;
+        selection-background-color: Palette.accent;
+        selection-foreground-color: #FFFFFF;
+        input-type: root.password ? InputType.password : InputType.text;
+        single-line: !root.multiline;
+        wrap: word-wrap;
+        enabled: root.enabled;
+        vertical-alignment: root.multiline ? top : center;
+    }
+
+    if root.text == "" && !input.has-focus: Text {
+        x: 14px;
+        y: root.multiline ? 12px : 0;
+        width: parent.width - 28px;
+        height: root.multiline ? 24px : parent.height;
+        text: root.placeholder;
+        font-size: root.input-font-size;
+        color: Palette.text-muted;
+        vertical-alignment: root.multiline ? top : center;
+        wrap: word-wrap;
+        overflow: elide;
+    }
+}
+
+export component PrimaryButton inherits Rectangle {
+    in property <string> text: "";
+    in property <bool> enabled: true;
+    in property <bool> busy: false;
+    callback clicked();
+
+    height: 48px;
+    border-radius: 14px;
+    background: (root.enabled && !root.busy) ? Palette.accent : Palette.surface-strong;
+
+    Text {
+        x: 12px;
+        y: 0;
+        width: parent.width - 24px;
+        height: parent.height;
+        text: root.busy ? "处理中…" : root.text;
+        font-size: 15px;
+        font-weight: 600;
+        color: (root.enabled && !root.busy) ? #FFFFFF : Palette.text-muted;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        enabled: root.enabled && !root.busy;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component SecondaryButton inherits Rectangle {
+    in property <string> text: "";
+    in property <bool> enabled: true;
+    in property <bool> busy: false;
+    in property <bool> danger: false;
+    callback clicked();
+
+    height: 44px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: root.danger ? Palette.danger : Palette.divider;
+    background: root.danger ? Palette.danger-soft : Palette.surface;
+
+    Text {
+        x: 10px;
+        y: 0;
+        width: parent.width - 20px;
+        height: parent.height;
+        text: root.busy ? "处理中…" : root.text;
+        font-size: 14px;
+        font-weight: 600;
+        color: root.danger ? Palette.danger : Palette.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        enabled: root.enabled && !root.busy;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component SegmentedTwo inherits Rectangle {
+    in property <string> first: "";
+    in property <string> second: "";
+    in property <int> selected: 0;
+    callback changed(int);
+
+    height: 40px;
+    border-radius: 12px;
+    background: Palette.surface;
+
+    Rectangle {
+        x: 4px;
+        y: 4px;
+        width: parent.width / 2 - 4px;
+        height: 32px;
+        border-radius: 9px;
+        background: root.selected == 0 ? Palette.accent-soft : #00000000;
+        Text {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
+            text: root.first;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: root.selected == 0 ? Palette.accent : Palette.text-secondary;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            width: parent.width;
+            height: parent.height;
+            clicked => {
+                root.changed(0);
+            }
+        }
+    }
+    Rectangle {
+        x: parent.width / 2;
+        y: 4px;
+        width: parent.width / 2 - 4px;
+        height: 32px;
+        border-radius: 9px;
+        background: root.selected == 1 ? Palette.accent-soft : #00000000;
+        Text {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
+            text: root.second;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: root.selected == 1 ? Palette.accent : Palette.text-secondary;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            width: parent.width;
+            height: parent.height;
+            clicked => {
+                root.changed(1);
+            }
+        }
+    }
+}
+
+export component ChoiceBar inherits Rectangle {
+    in property <[string]> options;
+    in property <int> selected: 0;
+    callback changed(int);
+
+    height: 40px;
+    border-radius: 12px;
+    background: Palette.surface;
+
+    HorizontalLayout {
+        x: 4px;
+        y: 4px;
+        width: parent.width - 8px;
+        height: 32px;
+        spacing: 2px;
+
+        for option[idx] in root.options: Rectangle {
+            horizontal-stretch: 1;
+            height: 32px;
+            border-radius: 9px;
+            background: idx == root.selected ? Palette.accent-soft : #00000000;
+
+            Text {
+                x: 0;
+                y: 0;
+                width: parent.width;
+                height: parent.height;
+                text: option;
+                font-size: 13px;
+                font-weight: 600;
+                color: idx == root.selected ? Palette.accent : Palette.text-secondary;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            TouchArea {
+                width: parent.width;
+                height: parent.height;
+                clicked => {
+                    root.changed(idx);
+                }
+            }
+        }
+    }
+}
+
+export component ToggleSwitch inherits Rectangle {
+    in-out property <bool> checked: false;
+    callback toggled(bool);
+
+    width: 46px;
+    height: 28px;
+    border-radius: 14px;
+    background: root.checked ? Palette.accent : Palette.surface-strong;
+
+    Rectangle {
+        x: root.checked ? parent.width - 24px : 2px;
+        y: 2px;
+        width: 24px;
+        height: 24px;
+        border-radius: 12px;
+        background: #FFFFFF;
+        animate x { duration: 140ms; easing: ease-in-out; }
+    }
+    TouchArea {
+        width: parent.width;
+        height: parent.height;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}

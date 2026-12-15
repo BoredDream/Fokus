@@ -1,0 +1,167 @@
+// Local search over the currently loaded list (D04 search is still open; this
+// gives the home header search action a real, predictable behaviour without
+// pretending to search the whole Miniflux account).
+
+import { ScrollView } from "std-widgets.slint";
+import { Palette } from "theme.slint";
+import { Article } from "types.slint";
+import { BackIcon } from "icons.slint";
+import { TextField, PrimaryButton } from "forms.slint";
+import { ArticleRow } from "list.slint";
+
+export component SearchPage inherits Rectangle {
+    in-out property <string> query: "";
+    in property <[Article]> articles;
+    in property <bool> searched: false;
+
+    callback back();
+    callback submit(string);
+    callback article-clicked(int);
+
+    background: Palette.bg;
+
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: 62px;
+        background: Palette.bg;
+
+        BackIcon {
+            x: 16px;
+            y: 20px;
+        }
+        TouchArea {
+            x: 6px;
+            y: 10px;
+            width: 44px;
+            height: 44px;
+            clicked => {
+                root.back();
+            }
+        }
+        TextField {
+            x: 54px;
+            y: 10px;
+            width: parent.width - 54px - 92px;
+            height: 44px;
+            text <=> root.query;
+            placeholder: "搜索标题、作者或来源";
+            input-font-size: 14px;
+        }
+        PrimaryButton {
+            x: parent.width - 84px;
+            y: 10px;
+            width: 72px;
+            height: 44px;
+            text: "搜索";
+            clicked => {
+                root.submit(root.query);
+            }
+        }
+        Rectangle {
+            x: 0;
+            y: parent.height - 1px;
+            width: parent.width;
+            height: 1px;
+            background: Palette.divider;
+        }
+    }
+
+    ScrollView {
+        x: 0;
+        y: 62px;
+        width: parent.width;
+        height: parent.height - 62px;
+
+        VerticalLayout {
+            width: parent.width;
+            padding-bottom: 28px;
+
+            if !root.searched: Rectangle {
+                width: parent.width;
+                height: 220px;
+                background: #00000000;
+
+                Text {
+                    x: 28px;
+                    y: 64px;
+                    width: parent.width - 56px;
+                    text: "在当前加载的文章中搜索";
+                    font-size: 15px;
+                    font-weight: 600;
+                    color: Palette.text;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    x: 36px;
+                    y: 96px;
+                    width: parent.width - 72px;
+                    height: self.preferred-height;
+                    text: "输入标题、作者或来源关键词后点「搜索」。完整账号搜索与搜索排序仍待 D04 确认；本页只筛选已加载的列表。";
+                    font-size: 12.5px;
+                    color: Palette.text-secondary;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+            }
+
+            if root.searched && root.articles.length == 0: Rectangle {
+                width: parent.width;
+                height: 220px;
+                background: #00000000;
+
+                Text {
+                    x: 28px;
+                    y: 74px;
+                    width: parent.width - 56px;
+                    text: "没有找到匹配的文章";
+                    font-size: 15px;
+                    font-weight: 600;
+                    color: Palette.text;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    x: 36px;
+                    y: 106px;
+                    width: parent.width - 72px;
+                    height: self.preferred-height;
+                    text: "换一个标题、作者或来源关键词试试；也可返回列表，先同步更多文章。";
+                    font-size: 12.5px;
+                    color: Palette.text-secondary;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                    line-height-factor: 1.4;
+                }
+            }
+
+            if root.searched && root.articles.length > 0: Text {
+                height: 38px;
+                text: "找到 " + root.articles.length + " 篇";
+                font-size: 12px;
+                color: Palette.text-muted;
+                vertical-alignment: center;
+                horizontal-alignment: left;
+            }
+
+            for article in root.articles: VerticalLayout {
+                width: parent.width;
+                spacing: 0px;
+
+                ArticleRow {
+                    article: article;
+                    row-clicked => {
+                        root.article-clicked(article.id);
+                    }
+                }
+                Rectangle {
+                    x: 20px;
+                    width: parent.width - 40px;
+                    height: 1px;
+                    background: Palette.divider;
+                }
+            }
+        }
+    }
+}

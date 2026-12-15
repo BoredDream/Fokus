@@ -1,0 +1,146 @@
+// First connection / login page (D06 initial implementation).
+
+import { ScrollView } from "std-widgets.slint";
+import { Palette } from "theme.slint";
+import { TextField, PrimaryButton } from "forms.slint";
+
+export component ConnectPage inherits Rectangle {
+    in-out property <string> server: "";
+    in-out property <string> token: "";
+    in property <bool> busy: false;
+    in property <string> error: "";
+
+    callback submit(string, string);
+
+    background: Palette.bg;
+
+    ScrollView {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+
+        VerticalLayout {
+            width: parent.width;
+            padding-left: 28px;
+            padding-right: 28px;
+            padding-top: 34px;
+            padding-bottom: 36px;
+            spacing: 14px;
+
+            HorizontalLayout {
+                height: 38px;
+                spacing: 0px;
+                Text {
+                    text: "Fokus";
+                    font-size: 32px;
+                    font-weight: 700;
+                    color: Palette.text;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: ".";
+                    font-size: 32px;
+                    font-weight: 700;
+                    color: Palette.accent;
+                    vertical-alignment: center;
+                }
+            }
+
+            Text {
+                text: "把注意力留给真正重要的事";
+                font-size: 13.5px;
+                color: Palette.text-muted;
+            }
+
+            Rectangle { height: 20px; background: #00000000; }
+
+            Text {
+                text: "连接你的 Miniflux";
+                font-size: 25px;
+                font-weight: 700;
+                color: Palette.text;
+            }
+            Text {
+                text: "Fokus 直接读取你自己的 Miniflux，不需要在手机上登录网页。";
+                font-size: 13.5px;
+                color: Palette.text-secondary;
+                wrap: word-wrap;
+                line-height-factor: 1.25;
+            }
+
+            Rectangle { height: 10px; background: #00000000; }
+
+            Text {
+                text: "服务地址";
+                font-size: 13px;
+                font-weight: 600;
+                color: Palette.text-secondary;
+            }
+            TextField {
+                text <=> root.server;
+                placeholder: "https://fokus.example.com:8443";
+                enabled: !root.busy;
+            }
+
+            Text {
+                text: "API 令牌";
+                font-size: 13px;
+                font-weight: 600;
+                color: Palette.text-secondary;
+            }
+            TextField {
+                text <=> root.token;
+                placeholder: "粘贴 Miniflux API 令牌";
+                password: true;
+                enabled: !root.busy;
+            }
+
+            Text {
+                text: "令牌在 Miniflux 网页版「设置 → API 密钥」中创建。它只保存在本机，只会发往上面的服务地址。";
+                font-size: 12px;
+                color: Palette.text-muted;
+                wrap: word-wrap;
+                line-height-factor: 1.35;
+            }
+
+            if root.error != "": Rectangle {
+                background: Palette.danger-soft;
+                border-radius: 12px;
+                height: error-text.height + 24px;
+
+                error-text := Text {
+                    x: 14px;
+                    y: 12px;
+                    width: parent.width - 28px;
+                    height: self.preferred-height;
+                    text: root.error;
+                    font-size: 13px;
+                    color: Palette.danger;
+                    wrap: word-wrap;
+                    line-height-factor: 1.3;
+                }
+            }
+
+            Rectangle { height: 6px; background: #00000000; }
+
+            PrimaryButton {
+                text: "连接并开始阅读";
+                busy: root.busy;
+                enabled: root.server != "" && root.token != "" && !root.busy;
+                clicked => {
+                    root.submit(root.server, root.token);
+                }
+            }
+
+            Text {
+                text: "连接会校验 HTTPS 证书；令牌错误、地址不可达或证书无效时不会进入主页。";
+                font-size: 11.5px;
+                color: Palette.text-muted;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+                line-height-factor: 1.3;
+            }
+        }
+    }
+}

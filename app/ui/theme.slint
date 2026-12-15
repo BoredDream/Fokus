@@ -1,0 +1,33 @@
+// Fokus visual tokens (docs/04, docs/12, docs/13).
+// Rust switches `Palette.dark`, `TypeScale.list-title` and `TypeScale.read-body`.
+
+export global Palette {
+    in-out property <bool> dark: false;
+
+    out property <color> bg: dark ? #101216 : #FFFFFF;
+    out property <color> surface: dark ? #171A20 : #F7F9FC;
+    out property <color> surface-strong: dark ? #1C2028 : #EEF1F5;
+    out property <color> text: dark ? #EEF0F4 : #181B21;
+    out property <color> text-secondary: dark ? #9BA3AE : #646B77;
+    out property <color> text-muted: dark ? #7E8794 : #858B93;
+    out property <color> divider: dark ? #232831 : #EAECEF;
+    out property <color> accent: dark ? #5B86FF : #265CE8;
+    out property <color> accent-soft: dark ? #1E2B4A : #E8F0FE;
+    out property <color> success: dark ? #4AD295 : #18794E;
+    out property <color> danger: dark ? #FF7B72 : #D92D20;
+    out property <color> danger-soft: dark ? #3A2022 : #FDECEA;
+    out property <color> preview-text: dark ? #C3C9D2 : #3B4250;
+    out property <color> code-bg: dark ? #171A20 : #F4F6F9;
+    out property <color> code-border: dark ? #2A303B : #E4E8EE;
+    out property <color> scrim: dark ? #99000000 : #5C000000;
+    out property <color> overlay-text: #FFFFFF;
+    out property <color> badge-bg: #B8000000;
+}
+
+export global TypeScale {
+    in-out property <length> list-title: 17px;
+    in-out property <length> read-body: 18px;
+
+    out property <length> list-line: list-title * 1.46;
+    out property <length> read-line: read-body * 1.62;
+}

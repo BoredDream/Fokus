@@ -1,423 +1,389 @@
-// Fokus home screen — first Android implementation slice.
-// Visual reference: design/screens/home.png and docs/04-Design-System.md.
-// The data comes from Rust (`src/mock.rs`) for now; no Miniflux connection yet.
+// Fokus root window.
+// screen: 0 connect, 1 home/list, 2 favorites, 3 settings, 4 detail.
 
 import "./fonts/NotoSansSC-Regular.otf";
 import "./fonts/NotoSansSC-Medium.otf";
 import "./fonts/NotoSansSC-Bold.otf";
-import { ScrollView } from "std-widgets.slint";
 
-export struct Article {
-    id: int,
-    title: string,
-    meta: string,
-    read: bool,
-    icon-kind: int,
-    thumb-kind: int,
-    badge-text: string,
-    title-lines: int,
-}
-
-component SourceIcon inherits Image {
-    in property <int> kind: 0;
-    width: 16px;
-    height: 16px;
-
-    source: kind == 0 ? @image-url("assets/feed-sspai.png")
-          : kind == 1 ? @image-url("assets/feed-bilibili.png")
-          : kind == 2 ? @image-url("assets/feed-juejin.png")
-          : kind == 3 ? @image-url("assets/feed-tuchong.png")
-          : kind == 4 ? @image-url("assets/feed-guokr.png")
-          : kind == 5 ? @image-url("assets/feed-hellogithub.png")
-          : @image-url("assets/feed-ifanr.png");
-}
-
-component MenuIcon inherits Path {
-    width: 24px;
-    height: 24px;
-    viewbox-width: 24;
-    viewbox-height: 24;
-    commands: "M 4 7 H 20 M 4 12 H 20 M 4 17 H 20";
-    stroke: #181B21;
-    stroke-width: 1.9px;
-    stroke-line-cap: round;
-    fill: #00000000;
-}
-
-component SearchIcon inherits Path {
-    width: 24px;
-    height: 24px;
-    viewbox-width: 24;
-    viewbox-height: 24;
-    commands: "M 11 4 A 7 7 0 1 0 11 18 A 7 7 0 1 0 11 4 Z M 16.2 16.2 L 20.5 20.5";
-    stroke: #181B21;
-    stroke-width: 1.9px;
-    stroke-line-cap: round;
-    fill: #00000000;
-}
-
-component HomeIcon inherits Path {
-    width: 26px;
-    height: 26px;
-    viewbox-width: 24;
-    viewbox-height: 24;
-    commands: "M 3 10.8 L 12 3.5 L 21 10.8 L 21 20 A 1 1 0 0 1 20 21 L 15 21 L 15 14.8 L 9 14.8 L 9 21 L 4 21 A 1 1 0 0 1 3 20 Z";
-    fill: #265CE8;
-}
-
-component BookmarkIcon inherits Path {
-    width: 26px;
-    height: 26px;
-    viewbox-width: 24;
-    viewbox-height: 24;
-    commands: "M 7 3.8 L 17 3.8 A 1 1 0 0 1 18 4.8 L 18 20.5 L 12 16.5 L 6 20.5 L 6 4.8 A 1 1 0 0 1 7 3.8 Z";
-    fill: #00000000;
-    stroke: #646B77;
-    stroke-width: 1.7px;
-    stroke-line-join: round;
-}
-
-component SettingsIcon inherits Path {
-    width: 26px;
-    height: 26px;
-    viewbox-width: 24;
-    viewbox-height: 24;
-    commands: "M 12.22 2 L 11.78 2 A 2 2 0 0 0 9.78 4 L 9.78 4.18 A 2 2 0 0 1 8.78 5.91 L 8.35 6.16 A 2 2 0 0 1 6.35 6.16 L 6.2 6.08 A 2 2 0 0 0 3.47 6.81 L 3.25 7.19 A 2 2 0 0 0 3.98 9.92 L 4.13 10.02 A 2 2 0 0 1 5.13 11.74 L 5.13 12.25 A 2 2 0 0 1 4.13 13.99 L 3.98 14.08 A 2 2 0 0 0 3.25 16.81 L 3.47 17.19 A 2 2 0 0 0 6.2 17.92 L 6.35 17.84 A 2 2 0 0 1 8.35 17.84 L 8.78 18.09 A 2 2 0 0 1 9.78 19.82 L 9.78 20 A 2 2 0 0 0 11.78 22 L 12.22 22 A 2 2 0 0 0 14.22 20 L 14.22 19.82 A 2 2 0 0 1 15.22 18.09 L 15.65 17.84 A 2 2 0 0 1 17.65 17.84 L 17.8 17.92 A 2 2 0 0 0 20.53 17.19 L 20.75 16.81 A 2 2 0 0 0 20.02 14.08 L 19.87 13.99 A 2 2 0 0 1 18.87 12.25 L 18.87 11.74 A 2 2 0 0 1 19.87 10.02 L 20.02 9.92 A 2 2 0 0 0 20.75 7.19 L 20.53 6.81 A 2 2 0 0 0 17.8 6.08 L 17.65 6.16 A 2 2 0 0 1 15.65 6.16 L 15.22 5.91 A 2 2 0 0 1 14.22 4.18 L 14.22 4 A 2 2 0 0 0 12.22 2 Z M 15 12 A 3 3 0 1 1 9 12 A 3 3 0 1 1 15 12 Z";
-    fill: #00000000;
-    stroke: #646B77;
-    stroke-width: 1.7px;
-    stroke-line-cap: round;
-    stroke-line-join: round;
-}
-
-component PlayGlyph inherits Path {
-    width: 10px;
-    height: 10px;
-    viewbox-width: 24;
-    viewbox-height: 24;
-    commands: "M 8 5 L 8 19 L 19 12 Z";
-    fill: #FFFFFF;
-}
-
-component GalleryGlyph inherits Path {
-    width: 10px;
-    height: 10px;
-    viewbox-width: 24;
-    viewbox-height: 24;
-    commands: "M 3 4 L 21 4 L 21 20 L 3 20 Z M 8.5 9.5 A 1.5 1.5 0 1 1 8.5 6.5 A 1.5 1.5 0 1 1 8.5 9.5 Z M 21 15 L 16 10 L 5 21";
-    fill: #00000000;
-    stroke: #FFFFFF;
-    stroke-width: 2.4px;
-    stroke-line-cap: round;
-    stroke-line-join: round;
-}
-
-component ThumbBadge inherits Rectangle {
-    in property <int> kind: 1;
-    in property <string> label: "";
-    width: kind == 1 ? 58px : 40px;
-    height: 20px;
-    border-radius: 6px;
-    background: #B8000000;
-
-    if kind == 1: PlayGlyph {
-        x: 8px;
-        y: 5px;
-    }
-    if kind == 2: GalleryGlyph {
-        x: 7px;
-        y: 5px;
-    }
-    Text {
-        x: 22px;
-        y: 0;
-        height: 20px;
-        text: root.label;
-        font-size: 10.5px;
-        font-weight: 600;
-        color: #FFFFFF;
-        vertical-alignment: center;
-    }
-}
-
-component ArticleRow inherits Rectangle {
-    in property <Article> article;
-    callback row-clicked();
-
-    height: 82px + (article.title-lines - 1) * 25px;
-    background: #FFFFFF;
-
-    Text {
-        x: 20px;
-        y: 15px;
-        width: article.thumb-kind > 0 ? parent.width - 164px : parent.width - 40px;
-        height: article.title-lines * 25px;
-        text: article.title;
-        font-size: 17px;
-        font-weight: article.read ? 400 : 600;
-        color: article.read ? #858B93 : #181B21;
-        wrap: word-wrap;
-        overflow: elide;
-        vertical-alignment: top;
-    }
-
-    HorizontalLayout {
-        x: 20px;
-        y: 15px + article.title-lines * 25px + 9px;
-        width: article.thumb-kind > 0 ? parent.width - 164px : parent.width - 40px;
-        height: 18px;
-        spacing: 6px;
-
-        SourceIcon {
-            kind: article.icon-kind;
-        }
-        Text {
-            height: 18px;
-            text: article.meta;
-            font-size: 12.5px;
-            color: #646B77;
-            vertical-alignment: center;
-            overflow: elide;
-        }
-    }
-
-    if article.thumb-kind > 0: Rectangle {
-        x: parent.width - 130px;
-        y: 15px;
-        width: 110px;
-        height: 74px;
-        border-radius: 10px;
-        clip: true;
-        background: #EEF1F5;
-
-        Image {
-            width: parent.width;
-            height: parent.height;
-            source: article.thumb-kind == 1 ? @image-url("assets/thumb-train.png")
-                                           : @image-url("assets/thumb-mountain.png");
-        }
-
-        ThumbBadge {
-            kind: article.thumb-kind;
-            label: article.badge-text;
-            x: parent.width - (article.thumb-kind == 1 ? 58px : 40px) - 7px;
-            y: parent.height - 20px - 7px;
-        }
-    }
-
-    Rectangle {
-        x: 20px;
-        y: parent.height - 1px;
-        width: parent.width - 40px;
-        height: 1px;
-        background: #EAECEF;
-    }
-
-    TouchArea {
-        width: parent.width;
-        height: parent.height;
-        clicked => {
-            root.row-clicked();
-        }
-    }
-}
-
-component NavItem inherits Rectangle {
-    in property <string> label: "";
-    in property <int> kind: 0;
-    in property <bool> active: false;
-    callback nav-clicked();
-
-    height: 62px;
-    background: #FFFFFF;
-
-    if kind == 0: HomeIcon {
-        x: (parent.width - 26px) / 2;
-        y: 7px;
-    }
-    if kind == 1: BookmarkIcon {
-        x: (parent.width - 26px) / 2;
-        y: 7px;
-    }
-    if kind == 2: SettingsIcon {
-        x: (parent.width - 26px) / 2;
-        y: 7px;
-    }
-
-    Text {
-        x: 0;
-        y: 38px;
-        width: parent.width;
-        height: 17px;
-        text: root.label;
-        font-size: 11.5px;
-        font-weight: root.active ? 600 : 500;
-        color: root.active ? #265CE8 : #646B77;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-    }
-
-    TouchArea {
-        width: parent.width;
-        height: parent.height;
-        clicked => {
-            root.nav-clicked();
-        }
-    }
-}
+import { Palette, TypeScale } from "theme.slint";
+export { Palette, TypeScale } from "theme.slint";
+import { Article, SidebarRow, DetailBlock, SettingsView, FeedRow, CategoryRow, NotifyFeedRow, RssHubPresetRow } from "types.slint";
+import { ConnectPage } from "connect.slint";
+import { ListPage } from "list.slint";
+import { Sidebar } from "sidebar.slint";
+import { DetailPage } from "detail.slint";
+import { SettingsPage } from "settings.slint";
+import { SearchPage } from "search.slint";
 
 export component AppWindow inherits Window {
     title: "Fokus";
-    background: #FFFFFF;
+    background: Palette.bg;
     default-font-family: "Noto Sans SC";
+    forward-focus: key-handler;
 
+    in-out property <int> screen: 0;
+    in-out property <bool> sidebar-open: false;
+    in-out property <bool> toast-visible: false;
+    in-out property <string> toast-message: "";
+
+    // Connection page.
+    in-out property <string> connect-server: "";
+    in-out property <string> connect-token: "";
+    in property <bool> connect-busy: false;
+    in property <string> connect-error: "";
+
+    // List pages.
     in property <[Article]> articles;
+    in property <string> list-title: "Fokus.";
+    in property <bool> list-wordmark: true;
+    in property <bool> list-show-menu: true;
+    in property <int> list-active-tab: 0;
+    in property <bool> list-loading: false;
+    in property <string> list-empty-text: "还没有文章";
+    in property <string> list-empty-hint: "";
+    in property <[SidebarRow]> sidebar-rows;
+    in-out property <length> list-scroll-y: 0px;
 
+    // Detail page.
+    in property <int> detail-kind: 0;
+    in property <string> detail-kicker: "";
+    in property <string> detail-title: "";
+    in property <string> detail-meta: "";
+    in property <string> detail-source: "";
+    in property <image> detail-source-icon;
+    in property <bool> detail-starred: false;
+    in property <bool> detail-can-open: false;
+    in property <string> detail-summary: "";
+    in property <[DetailBlock]> detail-blocks;
+    in property <bool> detail-loading: false;
+    in property <string> detail-error-title: "";
+    in property <string> detail-error-desc: "";
+    in property <string> detail-copyright: "";
+    in property <string> detail-cta-title: "";
+    in property <string> detail-cta-desc: "";
+    in property <string> detail-cta-label: "";
+    in property <bool> detail-cta-enabled: false;
+    in property <bool> detail-has-video-cover: false;
+    in property <image> detail-video-cover;
+    in property <string> detail-video-duration: "";
+    in property <string> detail-video-label: "";
+    in property <bool> detail-video-playable: false;
+
+    // Settings pages.
+    in property <SettingsView> settings;
+    in property <int> settings-page: 0;
+    in property <bool> settings-busy: false;
+    in property <string> settings-message: "";
+    in property <bool> settings-message-error: false;
+    in property <[FeedRow]> feed-rows;
+    in property <[CategoryRow]> category-rows;
+    in property <[NotifyFeedRow]> notify-feed-rows;
+    in property <[RssHubPresetRow]> rsshub-preset-rows;
+    in property <[SidebarRow]> feed-manage-rows;
+    in property <string> feedback-email: "feedback@example.com";
+    in-out property <string> search-query: "";
+    in property <[Article]> search-articles;
+    in property <bool> search-searched: false;
+
+    // Settings drafts and small local UI state (read back by the controller
+    // when a form is submitted).
+    in-out property <int> feed-edit-id: 0;
+    in-out property <string> feed-title-draft: "";
+    in-out property <int> feed-category-draft: 0;
+    in-out property <string> feed-url: "";
+    in-out property <int> add-mode: 0;
+    in-out property <string> add-url: "";
+    in-out property <int> add-category-id: 0;
+    in-out property <int> rsshub-preset: 0;
+    in-out property <string> add-rsshub-route: "";
+    in-out property <string> category-new-title: "";
+    in-out property <int> category-selected-id: 0;
+    in-out property <string> category-rename-draft: "";
+    in-out property <int> category-selected-feed-count: 0;
+    in-out property <bool> category-delete-enabled: false;
+    in-out property <string> opml-text: "";
+    in-out property <string> feedback-text: "";
+    in-out property <bool> feedback-open: false;
+
+    callback connect-submit(string, string);
     callback menu-clicked();
     callback search-clicked();
     callback article-clicked(int);
+    callback sidebar-close();
+    callback sidebar-row-selected(int, int);
     callback tab-clicked(int);
 
-    Rectangle {
-        x: root.safe-area-insets.left;
-        y: root.safe-area-insets.top;
-        width: root.width - root.safe-area-insets.left - root.safe-area-insets.right;
-        height: root.height - root.safe-area-insets.top - root.safe-area-insets.bottom;
-        background: #FFFFFF;
+    callback detail-back();
+    callback detail-star();
+    callback detail-share();
+    callback detail-original();
+    callback detail-retry();
+    callback detail-image-retry(int);
+    callback detail-play-video();
 
-        // Top bar.
+    callback settings-action(string, string);
+    callback settings-back();
+
+    callback search-submit(string);
+    callback search-close();
+    callback search-article-clicked(int);
+
+    Timer {
+        interval: 2600ms;
+        running: root.toast-visible;
+        triggered => {
+            root.toast-visible = false;
+        }
+    }
+
+    key-handler := FocusScope {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+
+        capture-key-pressed(event) => {
+            if event.text == Key.Back {
+                if root.sidebar-open {
+                    root.sidebar-open = false;
+                    accept
+                } else if root.screen == 4 {
+                    root.detail-back();
+                    accept
+                } else if root.screen == 3 && root.settings-page > 0 {
+                    root.settings-back();
+                    accept
+                } else if root.screen == 5 {
+                    root.search-close();
+                    accept
+                } else {
+                    reject
+                }
+            } else {
+                reject
+            }
+        }
+
         Rectangle {
             x: 0;
             y: 0;
             width: parent.width;
-            height: 57px;
-            background: #FFFFFF;
-
-            MenuIcon {
-                x: 16px;
-                y: 16px;
-            }
-            TouchArea {
-                x: 9px;
-                y: 9px;
-                width: 38px;
-                height: 38px;
-                clicked => {
-                    root.menu-clicked();
-                }
-            }
-
-            HorizontalLayout {
-                x: 0;
-                y: 12px;
-                width: parent.width;
-                height: 32px;
-                alignment: center;
-                spacing: 0px;
-
-                Text {
-                    height: 32px;
-                    text: "Fokus";
-                    font-size: 24px;
-                    font-weight: 700;
-                    color: #181B21;
-                    vertical-alignment: center;
-                }
-                Text {
-                    height: 32px;
-                    text: ".";
-                    font-size: 24px;
-                    font-weight: 700;
-                    color: #265CE8;
-                    vertical-alignment: center;
-                }
-            }
-
-            SearchIcon {
-                x: parent.width - 42px;
-                y: 16px;
-            }
-            TouchArea {
-                x: parent.width - 47px;
-                y: 9px;
-                width: 38px;
-                height: 38px;
-                clicked => {
-                    root.search-clicked();
-                }
-            }
+            height: parent.height;
+            background: Palette.bg;
 
             Rectangle {
-                x: 0;
-                y: parent.height - 1px;
-                width: parent.width;
-                height: 1px;
-                background: #EAECEF;
-            }
-        }
+                x: root.safe-area-insets.left;
+                y: root.safe-area-insets.top;
+                width: root.width - root.safe-area-insets.left - root.safe-area-insets.right;
+                height: root.height - root.safe-area-insets.top - root.safe-area-insets.bottom;
+                background: Palette.bg;
 
-        // Article list.
-        ScrollView {
-            x: 0;
-            y: 57px;
-            width: parent.width;
-            height: parent.height - 57px - 62px;
-
-            VerticalLayout {
-                width: parent.width;
-                for article in root.articles: ArticleRow {
-                    article: article;
-                    row-clicked => {
-                        root.article-clicked(article.id);
+                if root.screen == 0: ConnectPage {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: parent.height;
+                    server <=> root.connect-server;
+                    token <=> root.connect-token;
+                    busy: root.connect-busy;
+                    error: root.connect-error;
+                    submit(server, token) => {
+                        root.connect-submit(server, token);
                     }
                 }
-            }
-        }
 
-        // Bottom navigation.
-        Rectangle {
-            x: 0;
-            y: parent.height - 62px;
-            width: parent.width;
-            height: 62px;
-            background: #FFFFFF;
-
-            Rectangle {
-                x: 0;
-                y: 0;
-                width: parent.width;
-                height: 1px;
-                background: #EAECEF;
-            }
-
-            NavItem {
-                x: 0;
-                width: parent.width / 3;
-                label: "首页";
-                kind: 0;
-                active: true;
-                nav-clicked => {
-                    root.tab-clicked(0);
+                if root.screen == 1 || root.screen == 2: ListPage {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: parent.height;
+                    articles: root.articles;
+                    title: root.list-title;
+                    wordmark: root.list-wordmark;
+                    show-menu: root.list-show-menu;
+                    active-tab: root.list-active-tab;
+                    loading: root.list-loading;
+                    empty-text: root.list-empty-text;
+                    empty-hint: root.list-empty-hint;
+                    scroll-y <=> root.list-scroll-y;
+                    menu-clicked => {
+                        root.menu-clicked();
+                    }
+                    search-clicked => {
+                        root.search-clicked();
+                    }
+                    article-clicked(id) => {
+                        root.article-clicked(id);
+                    }
+                    tab-clicked(tab) => {
+                        root.tab-clicked(tab);
+                    }
                 }
-            }
-            NavItem {
-                x: parent.width / 3;
-                width: parent.width / 3;
-                label: "收藏";
-                kind: 1;
-                active: false;
-                nav-clicked => {
-                    root.tab-clicked(1);
+
+                if root.screen == 3: SettingsPage {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: parent.height;
+                    settings: root.settings;
+                    feeds: root.feed-rows;
+                    categories: root.category-rows;
+                    notify-feeds: root.notify-feed-rows;
+                    rsshub-presets: root.rsshub-preset-rows;
+                    feed-manage-rows: root.feed-manage-rows;
+                    feedback-email: root.feedback-email;
+                    selected-feed-id <=> root.feed-edit-id;
+                    feed-title-draft <=> root.feed-title-draft;
+                    feed-category-draft <=> root.feed-category-draft;
+                    feed-url <=> root.feed-url;
+                    add-mode <=> root.add-mode;
+                    add-url <=> root.add-url;
+                    add-category-id <=> root.add-category-id;
+                    rsshub-preset <=> root.rsshub-preset;
+                    add-rsshub-route <=> root.add-rsshub-route;
+                    category-new-title <=> root.category-new-title;
+                    category-selected-id <=> root.category-selected-id;
+                    category-rename-draft <=> root.category-rename-draft;
+                    category-selected-feed-count: root.category-selected-feed-count;
+                    category-delete-enabled: root.category-delete-enabled;
+                    opml-text <=> root.opml-text;
+                    feedback-text <=> root.feedback-text;
+                    feedback-open <=> root.feedback-open;
+                    page: root.settings-page;
+                    busy: root.settings-busy;
+                    message: root.settings-message;
+                    message-error: root.settings-message-error;
+                    action(name, value) => {
+                        root.settings-action(name, value);
+                    }
+                    back => {
+                        root.settings-back();
+                    }
+                    tab-clicked(tab) => {
+                        root.tab-clicked(tab);
+                    }
                 }
-            }
-            NavItem {
-                x: 2 * parent.width / 3;
-                width: parent.width / 3;
-                label: "设置";
-                kind: 2;
-                active: false;
-                nav-clicked => {
-                    root.tab-clicked(2);
+
+                if root.screen == 4: DetailPage {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: parent.height;
+                    kind: root.detail-kind;
+                    kicker: root.detail-kicker;
+                    title: root.detail-title;
+                    meta: root.detail-meta;
+                    source: root.detail-source;
+                    source-icon: root.detail-source-icon;
+                    starred: root.detail-starred;
+                    can-open: root.detail-can-open;
+                    summary: root.detail-summary;
+                    blocks: root.detail-blocks;
+                    loading: root.detail-loading;
+                    error-title: root.detail-error-title;
+                    error-desc: root.detail-error-desc;
+                    copyright: root.detail-copyright;
+                    cta-title: root.detail-cta-title;
+                    cta-desc: root.detail-cta-desc;
+                    cta-label: root.detail-cta-label;
+                    cta-enabled: root.detail-cta-enabled;
+                    has-video-cover: root.detail-has-video-cover;
+                    video-cover: root.detail-video-cover;
+                    video-duration: root.detail-video-duration;
+                    video-label: root.detail-video-label;
+                    video-playable: root.detail-video-playable;
+                    play-video => {
+                        root.detail-play-video();
+                    }
+                    back-clicked => {
+                        root.detail-back();
+                    }
+                    star-clicked => {
+                        root.detail-star();
+                    }
+                    share-clicked => {
+                        root.detail-share();
+                    }
+                    open-original => {
+                        root.detail-original();
+                    }
+                    retry-clicked => {
+                        root.detail-retry();
+                    }
+                    image-retry(key) => {
+                        root.detail-image-retry(key);
+                    }
+                }
+
+                if root.screen == 5: SearchPage {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: parent.height;
+                    query <=> root.search-query;
+                    articles: root.search-articles;
+                    searched: root.search-searched;
+                    back => {
+                        root.search-close();
+                    }
+                    submit(query) => {
+                        root.search-submit(query);
+                    }
+                    article-clicked(id) => {
+                        root.search-article-clicked(id);
+                    }
+                }
+
+                // Sidebar overlay.
+                if root.sidebar-open: Rectangle {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: parent.height;
+                    background: Palette.scrim;
+                    TouchArea {
+                        width: parent.width;
+                        height: parent.height;
+                        clicked => {
+                            root.sidebar-close();
+                        }
+                    }
+                }
+                if root.sidebar-open: Sidebar {
+                    x: 0;
+                    y: 0;
+                    width: parent.width * 0.82;
+                    height: parent.height;
+                    rows: root.sidebar-rows;
+                    close-requested => {
+                        root.sidebar-close();
+                    }
+                    row-selected(kind, id) => {
+                        root.sidebar-row-selected(kind, id);
+                    }
+                }
+
+                // Toast.
+                if root.toast-visible: Rectangle {
+                    x: 28px;
+                    y: parent.height - 94px;
+                    width: parent.width - 56px;
+                    height: 40px;
+                    border-radius: 12px;
+                    background: #E6181B21;
+
+                    Text {
+                        x: 12px;
+                        y: 0;
+                        width: parent.width - 24px;
+                        height: 40px;
+                        text: root.toast-message;
+                        font-size: 12.5px;
+                        color: #FFFFFF;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
                 }
             }
         }

@@ -9,7 +9,10 @@ param(
     [switch]$Run,
     [string]$AndroidSdk,
     [string]$AndroidNdk,
-    [string]$Device
+    [string]$Device,
+    # Optional local-only feedback inbox injection (never stored in the repo).
+    # Defaults to the public placeholder feedback@example.com when empty.
+    [string]$FeedbackEmail = $env:FOKUS_FEEDBACK_EMAIL
 )
 
 $ErrorActionPreference = 'Stop'
@@ -72,12 +75,16 @@ $env:ANDROID_HOME = $sdk
 $env:ANDROID_SDK_ROOT = $sdk
 $env:ANDROID_NDK_HOME = $ndk.Path
 $env:ANDROID_NDK_ROOT = $ndk.Path
+if ($FeedbackEmail) {
+    $env:FOKUS_FEEDBACK_EMAIL = $FeedbackEmail
+}
 
 Write-Host "Fokus Android build"
 Write-Host "  SDK : $sdk"
 Write-Host "  NDK : $($ndk.Path) (r$($ndk.Major), $($ndk.Revision))"
 Write-Host "  ABI : $Abi ($target)"
 Write-Host "  Mode: $(if ($Release) { 'release' } else { 'debug' })"
+Write-Host "  Feedback inbox: $(if ($FeedbackEmail) { 'injected from local config' } else { 'public placeholder' })"
 
 Push-Location $appRoot
 try {

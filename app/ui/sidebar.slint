@@ -1,0 +1,143 @@
+// Subscription sidebar. Visual reference: design/screens/subscriptions.png.
+
+import { ScrollView } from "std-widgets.slint";
+import { Palette } from "theme.slint";
+import { SidebarRow } from "types.slint";
+import { CloseIcon, HomeIcon } from "icons.slint";
+
+export component Sidebar inherits Rectangle {
+    in property <[SidebarRow]> rows;
+    in property <string> title: "订阅源";
+
+    callback close-requested();
+    callback row-selected(int, int);
+
+    background: Palette.bg;
+
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: 60px;
+        background: Palette.bg;
+
+        Text {
+            x: 20px;
+            y: 0;
+            height: 60px;
+            text: root.title;
+            font-size: 22px;
+            font-weight: 700;
+            color: Palette.text;
+            vertical-alignment: center;
+        }
+
+        Rectangle {
+            x: parent.width - 52px;
+            y: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 18px;
+            border-width: 1.4px;
+            border-color: Palette.text;
+            background: #00000000;
+
+            CloseIcon {
+                x: 9px;
+                y: 9px;
+                tint: Palette.text;
+            }
+            TouchArea {
+                width: parent.width;
+                height: parent.height;
+                clicked => {
+                    root.close-requested();
+                }
+            }
+        }
+    }
+
+    ScrollView {
+        x: 0;
+        y: 60px;
+        width: parent.width;
+        height: parent.height - 60px;
+
+        VerticalLayout {
+            width: parent.width;
+            padding-bottom: 18px;
+
+            for row in root.rows: Rectangle {
+                width: parent.width;
+                height: row.kind == 1 ? 36px : 54px;
+                background: #00000000;
+
+                if row.kind == 1: Text {
+                    x: 22px;
+                    y: 12px;
+                    text: row.title;
+                    font-size: 12.5px;
+                    font-weight: 500;
+                    color: Palette.text-muted;
+                }
+
+                if row.kind != 1: Rectangle {
+                    x: 12px;
+                    y: 4px;
+                    width: parent.width - 24px;
+                    height: 46px;
+                    border-radius: 14px;
+                    background: row.selected ? Palette.accent-soft : #00000000;
+                }
+
+                if row.kind == 0: HomeIcon {
+                    x: 24px;
+                    y: 14px;
+                    tint: row.selected ? Palette.accent : Palette.text-secondary;
+                }
+                if row.kind == 2: Image {
+                    x: 22px;
+                    y: 13px;
+                    width: 24px;
+                    height: 24px;
+                    source: row.icon;
+                }
+
+                if row.kind != 1: Text {
+                    x: 58px;
+                    y: 0;
+                    height: 54px;
+                    width: parent.width - 114px;
+                    text: row.title;
+                    font-size: 17px;
+                    font-weight: row.selected ? 600 : 500;
+                    color: row.disabled ? Palette.text-muted : (row.selected ? Palette.accent : Palette.text);
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+
+                if row.kind != 1 && row.count > 0: Text {
+                    x: parent.width - 58px;
+                    y: 0;
+                    width: 36px;
+                    height: 54px;
+                    text: "" + row.count;
+                    font-size: 12.5px;
+                    color: Palette.text-secondary;
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                }
+
+                if row.kind != 1 && !row.disabled: TouchArea {
+                    x: 12px;
+                    y: 4px;
+                    width: parent.width - 24px;
+                    height: 46px;
+                    clicked => {
+                        root.row-selected(row.kind, row.id);
+                    }
+                }
+            }
+        }
+    }
+}

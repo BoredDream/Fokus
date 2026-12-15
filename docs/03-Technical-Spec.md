@@ -31,4 +31,4 @@
 
 ## 实施前仍需决定
 
-[D01–D08](decisions/README.md) 记录用户体验和工程验证的留白。设置与详情设计已确认（见 [12 设置](12-Settings-Design.md)、[13 详情](13-Detail-Design.md)）。Android 工程已起步于 `app/`：Rust 1.98.1 + Slint 1.19.1 + cargo-apk2 1.6.0，最低 API 26、目标 API 35，NDK r30（Slint 1.19.1 的预编译 Skia 要求），包名 `com.fokus.reader` 暂定；构建与模拟器环境说明见 [app/README](../app/README.md)。当前只有首页模拟数据切片，编译与打包已验证，尚未运行验证；真机系统范围、release 签名与 Slint 许可路线、网络库、离线数据库、播放器/富文本实现仍待 D07、D08。直接从 [开发计划](10-Development-Plan.md) 找到当前任务对应的验证步骤。
+[D01–D08](decisions/README.md) 记录用户体验和工程验证的留白。设置与详情设计已确认（见 [12 设置](12-Settings-Design.md)、[13 详情](13-Detail-Design.md)）。Android 工程位于 `app/`：Rust 1.98.1 + Slint 1.19.1 + cargo-apk2 1.6.0，最低 API 26、目标 API 35，NDK r30（Slint 1.19.1 的预编译 Skia 要求），包名 `com.fokus.reader`；第二轮已完成真实 Miniflux 接入、主要页面与设置全部子页，构建与宿主测试已通过（见 [app/README](../app/README.md)），尚未运行验证；真机系统范围、release 签名与 Slint 许可路线、播放器完整实现、离线/写入失败策略等仍待 D07、D08 与用户确认。直接从 [开发计划](10-Development-Plan.md) 找到当前任务对应的验证步骤。

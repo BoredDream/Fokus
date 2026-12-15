@@ -1,0 +1,107 @@
+// Slint-facing data types. Rust builds these from Miniflux entries, parsed
+// content and local settings; raw Miniflux payloads never reach the UI.
+
+export struct Article {
+    id: int,
+    title: string,
+    meta: string,
+    read: bool,
+    source-icon: image,
+    thumb: image,
+    has-thumb: bool,
+    badge-text: string,
+    badge-kind: int, // 0 none, 1 video, 2 gallery
+    title-lines: int, // 1 or 2
+}
+
+export struct SidebarRow {
+    kind: int, // 0 all articles, 1 category header, 2 feed
+    id: int,
+    title: string,
+    icon: image,
+    count: int,
+    selected: bool,
+    disabled: bool,
+}
+
+export struct DetailBlock {
+    key: int,
+    kind: int, // 0 paragraph, 1 h2, 2 h3, 3 quote, 4 ordered item, 5 bullet item, 6 code, 7 image
+    text: string,
+    caption: string,
+    marker: string,
+    image: image,
+    image-height: length,
+    has-image: bool,
+    image-failed: bool,
+}
+
+export struct SettingsView {
+    theme: int, // 0 system, 1 light, 2 dark
+    list-size: int, // 0..3
+    read-size: int, // 0..3
+    open-mode: int, // 0 in-app, 1 browser
+    open-mode-summary: string,
+    remember-position: bool,
+
+    notifications-enabled: bool,
+    notifications-summary: string,
+    notification-mode: int, // 0 digest, 1 per-entry
+    notification-scope: int, // 0 all, 1 selected
+    dnd-enabled: bool,
+    dnd-start: string,
+    dnd-end: string,
+    notification-permission: string,
+
+    sync-enabled: bool,
+    sync-interval: int,
+    sync-summary: string,
+    wifi-only-sync: bool,
+    last-sync: string,
+
+    offline-enabled: bool,
+    cache-limit-mb: int,
+    cache-size: string,
+    cache-entries: int,
+    cache-images: int,
+    cache-bytes: int,
+
+    account-name: string,
+    account-initial: string,
+    server-host: string,
+    server-url: string,
+    connection-text: string,
+    connection-state: int, // 0 checking, 1 connected, 2 failed, 3 unauthorized
+    feed-count: int,
+    version: string,
+}
+
+export struct FeedRow {
+    id: int,
+    title: string,
+    category: string,
+    feed-url: string,
+    unread: int,
+    icon: image,
+    disabled: bool,
+}
+
+export struct CategoryRow {
+    id: int,
+    title: string,
+    feed-count: int,
+}
+
+export struct NotifyFeedRow {
+    id: int,
+    title: string,
+    icon: image,
+    checked: bool,
+}
+
+export struct RssHubPresetRow {
+    name: string,
+    route: string,
+    description: string,
+    added: bool,
+}
